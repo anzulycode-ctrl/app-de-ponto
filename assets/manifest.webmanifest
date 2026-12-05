@@ -1,6 +1,6 @@
 {
-  "name": "App de Ponto — Anzuly Code",
-  "short_name": "Ponto",
+  "name": "Calculadora de Ponto - Anzuly Code",
+  "short_name": "Calculadora de Ponto",
   "start_url": "../",
   "scope": "../",
   "display": "standalone",
