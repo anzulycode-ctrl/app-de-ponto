@@ -262,6 +262,22 @@ input[type="file"]{padding:12px;width:100%}
 .demo-login-btns{display:flex;flex-direction:column;gap:9px}
 .demo-login-btns .btn{width:100%}
 .btn.gestora-btn{background:linear-gradient(120deg,#7c3aed,#9333ea 55%,#a855f7);box-shadow:0 8px 22px rgba(124,58,237,.35)}
+/* Demonstração: cada papel é UMA tela só. Dentro do papel, as seções viram
+   sub-abas próprias — uma visível por vez, sem empilhar tudo numa rolagem só
+   e sem resquício de outra tela embaixo. Fora da demonstração, nada muda. */
+.subtabs{display:none;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+#screen-app.demo-on .subtabs{display:flex}
+.subtabs button{flex:1 1 auto;border:1.5px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:99px;font-weight:800;font-size:13.5px;padding:9px 13px;min-height:44px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.subtabs button.on{background:linear-gradient(135deg,#2563EB,#3478F6);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+#screen-app.demo-on .subpage{display:none}
+#screen-app.demo-on .subpage.on{display:block}
+#screen-app.demo-on .subpage>.card:last-child{margin-bottom:2px}
+/* Rede de segurança: numa tela com sub-abas (has-subnav), um cartão direto da
+   página — fora de qualquer subpágina — nunca aparece solto embaixo de todas
+   as sub-abas na demonstração. O buildSubnavs agrupa todos os cartões; esta
+   regra só cobre um cartão que um dia escape do agrupamento. Fora da
+   demonstração (sem .demo-on) nada muda, e telas sem sub-abas não são afetadas. */
+#screen-app.demo-on .tabpage.has-subnav>.card{display:none}
 /* Vitrine da demonstração: venda do produto + roteiro guiado */
 .show-hero{background:radial-gradient(130% 170% at 88% -20%,rgba(86,184,242,.28),rgba(86,184,242,0) 55%),linear-gradient(150deg,#172541,#0B1526 78%)}
 .show-title{font-size:24px;line-height:1.22;margin:12px 0 0}
@@ -3037,6 +3053,171 @@ function renderLembretes(){
   renderLemSimPreview();
 }
 
+/* ---------- Demonstração: cada papel é UMA tela só ----------
+   1) A barra de abas mostra SOMENTE as abas do papel atual: no Encarregado,
+      no RH e na Administradora, as abas da funcionária (Início, Registrar,
+      Calculadoras, Calendário) somem — nada de resquício da calculadora.
+   2) Dentro de cada papel, as seções viram sub-abas próprias (uma visível
+      por vez): trocar de sub-aba SUBSTITUI o conteúdo, nunca empilha tudo
+      numa rolagem só. Fora da demonstração, o app real não muda nada. */
+function demoHomePage(){
+  return isDemoAdmin() ? "admindemo" : isDemoRH() ? "rh" : isDemoGestora() ? "gestora" : "inicio";
+}
+function syncTabsForRole(){
+  var managerView = isDemo() && (isDemoGestora() || isDemoRH() || isDemoAdmin());
+  document.querySelectorAll("#tabbar button").forEach(function(b){
+    var p=b.getAttribute("data-page");
+    if(p==="inicio" || p==="registrar" || p==="jornada" || p==="calendario"){
+      b.classList.toggle("hidden", managerView);
+    } else if(p==="gestora"){
+      b.classList.toggle("hidden", !(isDemo() && isDemoGestora()));
+    } else if(p==="rh"){
+      b.classList.toggle("hidden", !(isDemo() && isDemoRH()));
+    } else if(p==="admindemo"){
+      b.classList.toggle("hidden", !(isDemo() && isDemoAdmin()));
+    }
+  });
+}
+/* Sub-abas da demonstração: CADA cartão de cada tela tem uma entrada no mapa,
+   na ordem em que o cartão aparece na página — conferido cartão por cartão.
+   O comentário de cada página lista os cartões na ordem; a posição no mapa é
+   a posição do cartão na tela. Nenhum cartão fica fora de uma sub-aba. */
+var SUBNAV = {
+  /* Funcionária — Início (6 cartões):
+     1 Resumo do mês · 2 Fechamento do mês · 3 Lembretes e notificações ·
+     4 Minhas solicitações · 5 Relatórios do mês · 6 Últimos registros */
+  "page-inicio": {
+    subs:[
+      { id:"resumo", label:"🏠 Resumo" },
+      { id:"fechamento", label:"📋 Fechamento" },
+      { id:"lembretes", label:"🔔 Lembretes" },
+      { id:"solicitacoes", label:"📨 Solicitações" },
+      { id:"relatorios", label:"📈 Relatórios" }
+    ],
+    map:["resumo","fechamento","lembretes","solicitacoes","relatorios","resumo"]
+  },
+  /* Encarregado/Gestor (14 cartões):
+     1 Equipe — visão do encarregado · 2 Alertas da equipe · 3 Horas extras da
+     equipe (gráfico) · 4 Últimas movimentações · 5 Aprovações · 6 Central de
+     Solicitações · 7 Fechamento do mês da equipe · 8 Equipe no mês ·
+     9 Escalas da equipe · 10 Calendário coletivo · 11 Relatórios da equipe ·
+     12 Cadastrar funcionária · 13 Cadastrar folga pelo crachá ·
+     14 Funcionárias da demonstração */
+  "page-gestora": {
+    subs:[
+      { id:"painel", label:"📊 Painel" },
+      { id:"aprovacoes", label:"✅ Aprovações" },
+      { id:"equipe", label:"👥 Equipe" },
+      { id:"escalas", label:"🗓️ Escalas" },
+      { id:"calendario", label:"📅 Calendário" },
+      { id:"fechamento", label:"📋 Fechamento" }
+    ],
+    map:["painel","painel","painel","painel","aprovacoes","aprovacoes","fechamento","equipe","escalas","calendario","fechamento","equipe","equipe","equipe"]
+  },
+  /* RH (7 cartões):
+     1 RH — visão completa · 2 Atestados para analisar · 3 Aprovações ·
+     4 Equipe completa · 5 Central de Solicitações · 6 Fechamento do mês
+     para a folha · 7 Relatórios do RH */
+  "page-rh": {
+    subs:[
+      { id:"painel", label:"📊 Painel" },
+      { id:"aprovacoes", label:"✅ Aprovações" },
+      { id:"equipe", label:"👥 Equipe" },
+      { id:"fechamento", label:"📋 Fechamento" }
+    ],
+    map:["painel","painel","aprovacoes","equipe","aprovacoes","fechamento","fechamento"]
+  },
+  /* Administradora (8 cartões):
+     1 Administração — Ana Luiza · 2 Empresa e departamentos · 3 Usuários e
+     permissões · 4 Jornadas e parâmetros · 5 Central de Solicitações ·
+     6 Motor de cálculo — testes · 7 Auditoria da demonstração ·
+     8 Segurança e integrações */
+  "page-admindemo": {
+    subs:[
+      { id:"geral", label:"🏠 Visão geral" },
+      { id:"empresa", label:"🏢 Empresa" },
+      { id:"jornadas", label:"⏱️ Jornadas" },
+      { id:"solicitacoes", label:"📨 Solicitações" },
+      { id:"sistema", label:"🧪 Testes e auditoria" }
+    ],
+    map:["geral","empresa","empresa","jornadas","solicitacoes","sistema","sistema","sistema"]
+  }
+};
+function buildSubnavs(){
+  Object.keys(SUBNAV).forEach(function(pageId){
+    var page=$(pageId); if(!page || page.getAttribute("data-subnav-built")) return;
+    page.setAttribute("data-subnav-built","1");
+    var cfg=SUBNAV[pageId];
+    var bar=document.createElement("div");
+    bar.className="subtabs"; bar.id="subtabs-"+pageId;
+    bar.setAttribute("role","group"); bar.setAttribute("aria-label","Seções desta tela");
+    cfg.subs.forEach(function(s, i){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=s.label; b.setAttribute("data-sub", s.id);
+      if(i===0) b.classList.add("on");
+      b.addEventListener("click", function(){ showSubPage(pageId, s.id); window.scrollTo(0,0); });
+      bar.appendChild(b);
+    });
+    page.insertBefore(bar, page.firstChild);
+    page.classList.add("has-subnav");
+    /* Agrupa só cartões VIZINHOS da mesma sub-aba, no lugar onde já estavam:
+       a ordem original da tela não muda em nada fora da demonstração.
+       REGRA DE OURO: nenhum cartão fica fora de uma subpágina. Se um cartão
+       não tiver entrada válida no mapa, ele NÃO é pulado (era o bug: o cartão
+       pulado ficava solto, visível embaixo de TODAS as sub-abas, porque o CSS
+       só esconde quem está dentro de .subpage) — ele entra na sub-aba do
+       cartão anterior, ou na primeira sub-aba se for o primeiro cartão. */
+    var validSubs={}; cfg.subs.forEach(function(s){ validSubs[s.id]=true; });
+    var cards=Array.prototype.slice.call(page.querySelectorAll(":scope > .card"));
+    var currentSub=null, currentWrap=null;
+    function wrapFor(subId, beforeNode){
+      if(subId!==currentSub || !currentWrap){
+        currentWrap=document.createElement("div");
+        currentWrap.className="subpage"; currentWrap.setAttribute("data-subpage", subId);
+        page.insertBefore(currentWrap, beforeNode);
+        currentSub=subId;
+      }
+      return currentWrap;
+    }
+    cards.forEach(function(card, i){
+      var subId=cfg.map[i];
+      if(!subId || !validSubs[subId]) subId=currentSub || cfg.subs[0].id;
+      wrapFor(subId, card).appendChild(card);
+    });
+    /* Varredura final: qualquer cartão que ainda seja filho direto da página
+       (fora de subpágina) é recolhido para a última sub-aba usada — garantia
+       de que TODOS os cartões da tela estão dentro de uma sub-aba. */
+    Array.prototype.slice.call(page.querySelectorAll(":scope > .card")).forEach(function(card){
+      var subId=currentSub || cfg.subs[0].id;
+      var wrap=page.querySelector('.subpage[data-subpage="'+subId+'"]');
+      if(!wrap){ wrap=document.createElement("div"); wrap.className="subpage"; wrap.setAttribute("data-subpage", subId); page.appendChild(wrap); }
+      wrap.appendChild(card);
+    });
+    page.querySelectorAll('.subpage[data-subpage="'+cfg.subs[0].id+'"]').forEach(function(w){ w.classList.add("on"); });
+  });
+}
+function showSubPage(pageId, subId){
+  var page=$(pageId); if(!page) return;
+  page.querySelectorAll(".subpage").forEach(function(w){
+    w.classList.toggle("on", w.getAttribute("data-subpage")===subId);
+  });
+  var bar=$("subtabs-"+pageId);
+  if(bar) bar.querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-sub")===subId);
+  });
+}
+function resetSubPage(pageId){
+  var cfg=SUBNAV[pageId]; if(!cfg) return;
+  showSubPage(pageId, cfg.subs[0].id);
+}
+function subPageOfElement(el){
+  var w=el;
+  while(w && !(w.classList && w.classList.contains("subpage"))) w=w.parentNode;
+  if(!w) return null;
+  var page=w.parentNode;
+  return { pageId: page ? page.id : null, subId: w.getAttribute("data-subpage") };
+}
+
 function updateDemoRoleUI(){
   var gestora=isDemoGestora(), rh=isDemoRH(), admin=isDemoAdmin();
   var pill=$("demo-pill");
@@ -3055,6 +3236,9 @@ function updateDemoRoleUI(){
   var tabG=$("tab-gestora"); if(tabG) tabG.classList.toggle("hidden", !gestora);
   var tabR=$("tab-rh"); if(tabR) tabR.classList.toggle("hidden", !rh);
   var tabA=$("tab-admindemo"); if(tabA) tabA.classList.toggle("hidden", !admin);
+  /* A barra de abas acompanha o papel: gestor/RH/admin NÃO veem as abas da
+     funcionária (nada de calculadora embaixo da tela deles, e vice-versa). */
+  syncTabsForRole();
   var dChip=$("demo-chip"); if(dChip && state.user) dChip.textContent = admin ? "🎭 Demonstração — Administradora" : rh ? "🎭 Demonstração — RH" : gestora ? "🎭 Demonstração — Encarregado" : "🎭 Demonstração — dados de exemplo";
   if(state.user){
     $("user-line").textContent = admin ? state.user.nome+" · Administradora · Empresa fictícia · Demonstração" : rh ? state.user.nome+" · Empresa fictícia · Demonstração" : gestora ? state.user.nome+" · Equipe fictícia · Demonstração" : state.user.nome+" · Pessoa fictícia · Demonstração";
@@ -3118,7 +3302,7 @@ function exitDemo(){
   var tabAX=$("tab-admindemo"); if(tabAX) tabAX.classList.add("hidden");
   var pageAX=$("page-admindemo"); if(pageAX) pageAX.classList.add("hidden");
   document.querySelectorAll(".admin-only").forEach(function(el){ el.classList.add("hidden"); });
-  $("screen-app").classList.add("hidden"); $("tabbar").classList.add("hidden"); $("screen-login").classList.remove("hidden");
+  $("screen-app").classList.add("hidden"); $("screen-app").classList.remove("demo-on"); $("tabbar").classList.add("hidden"); $("screen-login").classList.remove("hidden");
   showLoginStep("badge");
   var dopts2=$("demo-login-opts"); if(dopts2) dopts2.classList.add("hidden");
   var dopen2=$("btn-demo-open"); if(dopen2){ dopen2.setAttribute("aria-expanded","false"); dopen2.textContent="🎭 Ver demonstração"; }
@@ -3168,7 +3352,14 @@ function demoTour(dest){
   function go(){
     showPage(page);
     if(dest==="registrar") prefillDemoExample();
-    if(anchor) setTimeout(function(){ var el=$(anchor); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }, 90);
+    if(anchor) setTimeout(function(){
+      var el=$(anchor); if(!el) return;
+      /* A parada pode morar numa sub-aba (Fechamento/Lembretes): abre a
+         sub-aba dela em vez de rolar por cima das outras seções. */
+      var sp=subPageOfElement(el);
+      if(sp && sp.pageId) showSubPage(sp.pageId, sp.subId);
+      el.scrollIntoView({behavior:"smooth",block:"start"});
+    }, 90);
   }
   if(!state.demo){ enterDemo(role); go(); }
   else if(state.demoRole!==role){ switchDemoRole(role); go(); }
@@ -3844,6 +4035,10 @@ function enterApp(user){
   $("screen-login").classList.add("hidden");
   $("screen-app").classList.remove("hidden");
   $("tabbar").classList.remove("hidden");
+  /* Demonstração: liga o modo "uma tela por papel" (sub-abas por seção e
+     barra de abas só com as abas do papel). No app real, fica desligado. */
+  $("screen-app").classList.toggle("demo-on", demo);
+  syncTabsForRole();
   // Toda entrada cai direto no Dashboard (Início) — inclusive ao reabrir o app
   // neste aparelho com a sessão salva. A aba Admin nunca abre sozinha.
   if(!admin) $("page-publicar").classList.add("hidden");
@@ -4766,12 +4961,20 @@ function copySQLEvo(){
 /* ---------- Navegação e eventos ---------- */
 function showPage(name){
   if(name==="publicar" && !isAdmin()){ name="inicio"; }
-  if(name==="gestora" && !isDemoGestora()){ name="inicio"; }
-  if(name==="rh" && !isDemoRH()){ name="inicio"; }
-  if(name==="admindemo" && !isDemoAdmin()){ name="inicio"; }
-  if(isDemoManager() && (name==="registrar" || name==="calendario")){ /* encarregado/RH podem passear, mas a aba deles continua sendo a casa */ }
+  if(name==="gestora" && !isDemoGestora()){ name=demoHomePage(); }
+  if(name==="rh" && !isDemoRH()){ name=demoHomePage(); }
+  if(name==="admindemo" && !isDemoAdmin()){ name=demoHomePage(); }
+  /* Demonstração: cada papel é uma tela só. Encarregado, RH e Administradora
+     nunca caem nas telas da funcionária (Início/Registrar/Calculadoras/
+     Calendário) — qualquer caminho para elas volta para a tela do papel. */
+  if(isDemo() && (isDemoGestora() || isDemoRH() || isDemoAdmin())
+     && (name==="inicio" || name==="registrar" || name==="jornada" || name==="calendario")){
+    name=demoHomePage();
+  }
   document.querySelectorAll(".tabpage").forEach(function(p){ p.classList.add("hidden"); });
   $("page-"+name).classList.remove("hidden");
+  /* Trocar de tela começa sempre na primeira sub-aba daquela tela */
+  if(isDemo()) resetSubPage("page-"+name);
   document.querySelectorAll("#tabbar button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-page")===name); });
   window.scrollTo(0,0);
 }
@@ -4788,6 +4991,7 @@ function copySQL(){
 function alert2(t){ var target=$("copy-msg")||$("login-msg"); if(target) msg(target,t,"ok"); }
 
 document.addEventListener("DOMContentLoaded", async function(){
+  buildSubnavs();
   $("sql-view").textContent=SQL;
   var evoView=$("sql-evo-view"); if(evoView) evoView.textContent=EVOLUCAO_SQL;
   renderMotorTestes("testes-motor-body");
