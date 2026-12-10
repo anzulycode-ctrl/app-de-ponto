@@ -143,6 +143,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 #page-inicio .stat-minor .dot,#page-calendario .stat-minor .dot{width:20px;height:5px;margin-bottom:4px;opacity:.85}
 #page-inicio .stat-minor b,#page-calendario .stat-minor b{font-size:16px;line-height:1.15;color:#E6EEF9}
 #page-inicio .stat-minor span.lbl,#page-calendario .stat-minor span.lbl{font-size:12px;color:var(--muted)}
+.extra-explica{margin:10px 0 0;padding:9px 11px;border-radius:10px;background:rgba(52,120,246,.14);border:1px solid rgba(52,120,246,.45);color:#D6E4F8;font-size:13px;line-height:1.45;font-weight:600}
+.day-card .extra-explica{margin-top:10px}
 #page-inicio .dash-minor-label,#page-calendario .dash-minor-label{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
 .monthband{height:6px;border-radius:99px;margin-bottom:8px}
 /* Cartão do Dashboard enxuto: botão, título e resumo colados, sem folga */
@@ -757,11 +759,12 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
         <div class="stats stats-hero" aria-label="Resumo mais importante do mês">
           <div class="stat stat-hero"><span class="dot" style="background:#3478F6"></span><b id="st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
           <div class="stat stat-hero"><span class="dot" style="background:#f59e0b"></span><b id="st-cafe">00h00</b><span class="lbl">Café a mais (além dos 15 min/dia)</span></div>
-          <div class="stat stat-hero"><span class="dot" style="background:#f87171"></span><b id="st-extra-sem">00h00</b><span class="lbl">Horas extras sem excedente de café</span></div>
-          <div class="stat stat-hero"><span class="dot" style="background:#22c55e"></span><b id="st-extra-com">00h00</b><span class="lbl">Horas extras com excedente de café</span></div>
+          <div class="stat stat-hero"><span class="dot" style="background:#f87171"></span><b id="st-extra-sem">00h00</b><span class="lbl">Hora extra com desconto da empresa do café</span></div>
+          <div class="stat stat-hero"><span class="dot" style="background:#22c55e"></span><b id="st-extra-com">00h00</b><span class="lbl">Hora extra sem desconto da empresa do café</span></div>
           <div class="stat stat-hero"><span class="dot" style="background:#fb923c"></span><b id="st-dias-cafe">0</b><span class="lbl">Dias que extrapolei o café</span></div>
           <div class="stat stat-hero"><span class="dot" style="background:#fbbf24"></span><b id="st-extra-dif">00h00</b><span class="lbl">Diferença do café no mês</span></div>
         </div>
+        <p class="extra-explica" role="note">A hora extra com desconto é a que a empresa considera, com os 15 min descontados nos dias em que o café passou de 15 min.</p>
         <p class="dash-minor-label" id="dash-minor-label">Outros do mês</p>
         <div class="stats stats-minor" aria-labelledby="dash-minor-label">
           <div class="stat stat-minor"><span class="dot" style="background:#0284c7"></span><b id="st-dom">0</b><span class="lbl">Domingos trabalhados</span></div>
@@ -1009,11 +1012,12 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
           <div class="stats stats-hero" aria-label="Resumo mais importante do mês">
             <div class="stat stat-hero"><span class="dot" style="background:#3478F6"></span><b id="cal-st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
             <div class="stat stat-hero"><span class="dot" style="background:#f59e0b"></span><b id="cal-st-cafe">00h00</b><span class="lbl">Café a mais (além dos 15 min/dia)</span></div>
-            <div class="stat stat-hero"><span class="dot" style="background:#f87171"></span><b id="cal-st-extra-sem">00h00</b><span class="lbl">Horas extras sem excedente de café</span></div>
-            <div class="stat stat-hero"><span class="dot" style="background:#22c55e"></span><b id="cal-st-extra-com">00h00</b><span class="lbl">Horas extras com excedente de café</span></div>
+            <div class="stat stat-hero"><span class="dot" style="background:#f87171"></span><b id="cal-st-extra-sem">00h00</b><span class="lbl">Hora extra com desconto da empresa do café</span></div>
+            <div class="stat stat-hero"><span class="dot" style="background:#22c55e"></span><b id="cal-st-extra-com">00h00</b><span class="lbl">Hora extra sem desconto da empresa do café</span></div>
             <div class="stat stat-hero"><span class="dot" style="background:#fb923c"></span><b id="cal-st-dias-cafe">0</b><span class="lbl">Dias que extrapolei o café</span></div>
             <div class="stat stat-hero"><span class="dot" style="background:#fbbf24"></span><b id="cal-st-extra-dif">00h00</b><span class="lbl">Diferença do café no mês</span></div>
           </div>
+          <p class="extra-explica" role="note">A hora extra com desconto é a que a empresa considera, com os 15 min descontados nos dias em que o café passou de 15 min.</p>
           <p class="dash-minor-label" id="cal-minor-label">Outros do mês</p>
           <div class="stats stats-minor" aria-labelledby="cal-minor-label">
             <div class="stat stat-minor"><span class="dot" style="background:#0284c7"></span><b id="cal-st-dom">0</b><span class="lbl">Domingos trabalhados</span></div>
@@ -4506,7 +4510,7 @@ function computeMonthStats(monthRecs){
   return { trab:trab, extra:extra, cafe:cafe, dom:dom, folga:folga, falta:falta, atest:atest, extraSem:extraSem, extraCom:extraCom, extraDif:extraCom-extraSem, diasCafeAcima:diasCafeAcima, banco:Motor.bancoDeHoras(monthRecs).saldo };
 }
 function cafeRegraTexto(s){
-  return "Regra do café: até 15 min conta como trabalho. Passou de 15 min, a empresa desconta os 15 min inteiros daquele dia. Neste mês, "+s.diasCafeAcima+" dia(s) tiveram café acima de 15 min — "+s.diasCafeAcima+" × 15 min = "+fmtMin(s.extraDif)+" descontados no total sem excedente.";
+  return "Regra do café: até 15 min conta como trabalho. Passou de 15 min, a empresa desconta os 15 min inteiros daquele dia. Neste mês, "+s.diasCafeAcima+" dia(s) tiveram café acima de 15 min — "+s.diasCafeAcima+" × 15 min = "+fmtMin(s.extraDif)+" descontados na hora extra com desconto da empresa do café.";
 }
 function refreshMetaUI(){
   var m=getMetaMin();
@@ -4631,6 +4635,9 @@ function liveCalc(){
   resBox.innerHTML='<div class="result-big" style="font-size:32px">'+fmtMin(c.effective)+'</div>'
     +'<p class="muted" style="text-align:center;margin:4px 0 12px">Tempo total trabalhado, descontados os intervalos conforme as regras da jornada.</p>'
     +'<div class="list-item"><span>Horas extras do dia</span><b>'+fmtMinPlus(c.extra)+'</b></div>'
+    +'<div class="list-item"><span>Hora extra com desconto da empresa do café</span><b>'+fmtMinPlus(c.extraSemExcedente)+'</b></div>'
+    +'<div class="list-item"><span>Hora extra sem desconto da empresa do café</span><b>'+fmtMinPlus(c.extraComExcedente)+'</b></div>'
+    +'<p class="extra-explica" role="note">A hora extra com desconto é a que a empresa considera, com os 15 min descontados nos dias em que o café passou de 15 min.</p>'
     +'<div class="list-item"><span>Tempo de café'+(c.coffeeExtra>0?' (a mais: '+fmtMin(c.coffeeExtra)+')':'')+'</span><b>'+fmtMin(c.coffee)+'</b></div>'
     +'<div class="list-item"><span>Tempo de almoço</span><b>'+fmtMin(c.lunch)+'</b></div>'
     +'<div class="list-item"><span>Jornada do dia</span><b>'+state.jornada.replace(":", "h")+'</b></div>';
@@ -4791,6 +4798,9 @@ function renderSim(){
   resBox.innerHTML='<div style="margin-top:12px"><div class="result-big">'+fmtMinPlus(c.extra)+'</div>'
     +'<p class="muted" style="text-align:center;margin:6px 0 10px">'+headline+'</p>'
     +'<div class="list-item"><span>Horas trabalhadas (com os descontos)</span><b>'+fmtMin(c.effective)+'</b></div>'
+    +'<div class="list-item"><span>Hora extra com desconto da empresa do café</span><b>'+fmtMinPlus(c.extraSemExcedente)+'</b></div>'
+    +'<div class="list-item"><span>Hora extra sem desconto da empresa do café</span><b>'+fmtMinPlus(c.extraComExcedente)+'</b></div>'
+    +'<p class="extra-explica" role="note">A hora extra com desconto é a que a empresa considera, com os 15 min descontados nos dias em que o café passou de 15 min.</p>'
     +'<div class="list-item"><span>Café total'+(c.coffeeExtra>0?' (a mais: '+fmtMin(c.coffeeExtra)+')':'')+'</span><b>'+fmtMin(c.coffee)+'</b></div>'
     +'<div class="list-item"><span>Almoço</span><b>'+fmtMin(c.lunch)+'</b></div>'
     +'<div class="list-item"><span>Para bater a sua meta de '+fmtMin(metaMin)+', saia às</span><b style="color:var(--meta)">'+toTime(exitMeta)+'</b></div>'
@@ -4977,17 +4987,17 @@ function calDayClick(iso){
     var c=computeDay(rec);
     var labels=(rec.pontos&&rec.pontos.length===4)?POINT_LABELS_4:POINT_LABELS_6;
     var timesHTML=(rec.pontos||[]).map(function(v,i){ return '<div class="day-time"><small>'+esc(labels[i]||("Ponto "+(i+1)))+'</small><b>'+esc(v)+'</b></div>'; }).join("");
-    var cafeAlertHTML = (c&&c.coffeeOver) ? '<div class="alert warn cafe-desconto-alert" role="note">☕ <b>Café extrapolado — os 15 min serão descontados deste dia.</b> Café de '+fmtMin(c.coffee)+', ou seja, '+fmtMin(c.coffeeExtra)+' além dos 15 min. É por isso que o total sem excedente é menor neste dia.</div>' : '';
+    var cafeAlertHTML = (c&&c.coffeeOver) ? '<div class="alert warn cafe-desconto-alert" role="note">☕ <b>Café extrapolado — os 15 min serão descontados deste dia.</b> Café de '+fmtMin(c.coffee)+', ou seja, '+fmtMin(c.coffeeExtra)+' além dos 15 min. É por isso que a hora extra com desconto da empresa é menor neste dia.</div>' : '';
     var metricsHTML = c ? '<div class="day-section"><div class="day-section-title">Resumo do dia</div>'+cafeAlertHTML+'<div class="day-metrics">'
       +'<div class="day-metric"><span>Total trabalhado (efetivo)</span><b>'+fmtMin(c.effective)+'</b></div>'
       +'<div class="day-metric"><span>Horas extras</span><b>'+fmtMinPlus(c.extra)+'</b></div>'
-      +'<div class="day-metric"><span>Horas extras sem excedente de café</span><b>'+fmtMinPlus(c.extraSemExcedente)+'</b></div>'
-      +'<div class="day-metric"><span>Horas extras com excedente de café</span><b>'+fmtMinPlus(c.extraComExcedente)+'</b></div>'
+      +'<div class="day-metric"><span>Hora extra com desconto da empresa do café</span><b>'+fmtMinPlus(c.extraSemExcedente)+'</b></div>'
+      +'<div class="day-metric"><span>Hora extra sem desconto da empresa do café</span><b>'+fmtMinPlus(c.extraComExcedente)+'</b></div>'
       +'<div class="day-metric"><span>Café</span><b>'+fmtMin(c.coffee)+'</b></div>'
       +'<div class="day-metric"><span>Café a mais (além de 15 min)</span><b>'+fmtMin(c.coffeeExtra)+'</b></div>'
       +(c.isSunday?'':'<div class="day-metric"><span>Almoço</span><b>'+fmtMin(c.lunch)+'</b></div>')
       +'<div class="day-metric"><span>Jornada</span><b>'+esc(rec.jornada.replace(":", "h"))+'</b></div>'
-      +'</div></div>' : '';
+      +'</div><p class="extra-explica" role="note">A hora extra com desconto é a que a empresa considera, com os 15 min descontados nos dias em que o café passou de 15 min.</p></div>' : '';
     det.innerHTML='<div class="day-card">'+dayHeadHTML(iso,"trabalho")
       +(rec._pending?'<div class="alert info" style="margin-top:12px">⏳ <b>Aguardando envio</b> — guardado neste aparelho, será enviado quando a internet voltar.</div>':"")
       +'<div class="day-section"><div class="day-section-title">Horários registrados</div><div class="day-times">'+timesHTML+'</div></div>'
@@ -5105,8 +5115,8 @@ function exportRelMes(){
     lines.push([r.data.split("-").reverse().join("/"), weekdayPT(r.data), r.tipo, r.jornada || "", c ? (r.pontos[0] || "") : "", c ? (r.pontos[r.pontos.length-1] || "") : "", c ? fmtMin(c.effective) : "", c ? fmtMinPlus(c.extra) : "", fmtMinPlus(saldo), c ? fmtMin(c.coffeeExtra) : "", c ? fmtMin(c.lunch) : "", c ? fmtMin(c.atraso) : ""].join(";"));
   });
   lines.push("TOTAL;;;;;;;" + fmtMin(totE) + ";" + fmtMinPlus(totS) + ";;;");
-  lines.push("Horas extras sem excedente de café;" + fmtMin(totSemC));
-  lines.push("Horas extras com excedente de café;" + fmtMin(totComC));
+  lines.push("Hora extra com desconto da empresa do café;" + fmtMin(totSemC));
+  lines.push("Hora extra sem desconto da empresa do café;" + fmtMin(totComC));
   lines.push("Diferença;" + fmtMin(totComC-totSemC) + " (" + diasCafeC + " dia(s) com café acima de 15 min)");
   download("relatorio-individual-"+prefix+".csv", lines.join("\n"), "text/csv;charset=utf-8");
   msg($("rel-msg"), "Relatório individual baixado ✓ Com os registros deste mês"+(isDemo() ? " de exemplo desta demonstração." : "."), "ok");
@@ -5200,8 +5210,8 @@ function buildReportData(kind, prefixOverride){
       var totaisFolha=[
         ["Total de Horas Trabalhadas:", fmtHM(totTrab)],
         ["Total Adicional Noturno:", fmtHM(totNot)],
-        ["Total de Horas Extras sem excedente de café:", fmtHM(totSem)],
-        ["Total de Horas Extras com excedente de café:", fmtHM(totCom)],
+        ["Total de Hora extra com desconto da empresa do café:", fmtHM(totSem)],
+        ["Total de Hora extra sem desconto da empresa do café:", fmtHM(totCom)],
         ["Diferença do café no mês:", fmtHM(difCafe)],
         ["Dias que extrapolei o café:", String(diasCafe)],
         ["Total de Hora Extra Líquida:", fmtHM(totSem)],
@@ -5228,16 +5238,16 @@ function buildReportData(kind, prefixOverride){
       }
       var rodapeFolha=[
         "Legenda: O - Marcação Original | I - Marcação Incluída Manualmente | P - Marcação Pré-assinalada | X - Ponto por Exceção | T - Outras Fontes",
-        "Regra do café: até 15 min de café conta como trabalho. Se o café passar de 15 min, a empresa desconta os 15 min inteiros daquele dia — esses dias estão destacados na tabela, com a observação \"Café extrapolado — 15 min descontados\". Por isso a folha traz dois totais de hora extra: sem excedente de café (com o desconto dos 15 min nos dias extrapolados) e com excedente de café (descontando só o que passou de 15 min). Neste mês, a diferença do café foi de "+fmtHM(difCafe)+" ("+diasCafe+" dia(s) com café acima de 15 min × 15 min).",
+        "Regra do café: até 15 min de café conta como trabalho. Se o café passar de 15 min, a empresa desconta os 15 min inteiros daquele dia — esses dias estão destacados na tabela, com a observação \"Café extrapolado — 15 min descontados\". Por isso a folha traz dois totais: Hora extra com desconto da empresa do café e Hora extra sem desconto da empresa do café. A hora extra com desconto é a que a empresa considera, com os 15 min descontados nos dias em que o café passou de 15 min. Neste mês, a diferença do café foi de "+fmtHM(difCafe)+" ("+diasCafe+" dia(s) com café acima de 15 min × 15 min).",
         "Estou de pleno acordo com o que demonstram as marcações acima, sendo que representam o ocorrido neste período.",
         relDemoTag()
       ];
       var introMes=[
         "Folha de ponto de "+mesLbl+" — todos os dias do mês, com café detalhado por dia.",
-        "Horas extras sem excedente de café: "+fmtMin(totSem)+" · Horas extras com excedente de café: "+fmtMin(totCom)+" · Diferença do café: "+fmtMin(difCafe)+" ("+diasCafe+" dia(s) com café acima de 15 min)",
+        "Hora extra com desconto da empresa do café: "+fmtMin(totSem)+" · Hora extra sem desconto da empresa do café: "+fmtMin(totCom)+" · Diferença do café: "+fmtMin(difCafe)+" ("+diasCafe+" dia(s) com café acima de 15 min)",
         relDemoTag()
       ];
-      return { titulo:"Folha de Ponto — "+mesLbl, folha:true, mesLbl:mesLbl, subtitulo:quem+(isDemo() ? " · demonstração" : ""), intro:introMes, cabecalho:cabFolha, colunas:["Data","Dia","Horário","Marcações","Tempo de café","Café excedente","Extra sem excedente","Extra com excedente","Total de Horas","Adic. Noturno","Observação"], linhas:linhasI, destaque:destaque, totais:totaisFolha, rodape:rodapeFolha, base:"folha-de-ponto-"+prefix };
+      return { titulo:"Folha de Ponto — "+mesLbl, folha:true, mesLbl:mesLbl, subtitulo:quem+(isDemo() ? " · demonstração" : ""), intro:introMes, cabecalho:cabFolha, colunas:["Data","Dia","Horário","Marcações","Tempo de café","Café excedente","Extra com desconto","Extra sem desconto","Total de Horas","Adic. Noturno","Observação"], linhas:linhasI, destaque:destaque, totais:totaisFolha, rodape:rodapeFolha, base:"folha-de-ponto-"+prefix };
     }
     if(kind==="banco"){
       var banco=Motor.bancoDeHoras(recs), acc=0, linhasB=[];
@@ -5252,7 +5262,7 @@ function buildReportData(kind, prefixOverride){
       var c=r.tipo==="trabalho" ? computeDay(r) : null;
       linhasF.push([r.data.split("-").reverse().join("/"), r.tipo, r.jornada || "—", c ? fmtMinPlus(c.extra) : "—", r.anexo ? r.anexo.nome : "—", r.aprovacao ? (r.aprovacao.status+(r.aprovacao.motivo ? " — "+r.aprovacao.motivo : "")) : ((r.tipo==="folga" || r.tipo==="atestado") ? "pendente" : "—")]);
     });
-    return { titulo:"Fechamento do mês — "+mesLbl, subtitulo:quem+(isDemo() ? " · demonstração" : ""), intro:["Status do mês: "+(fechado ? "fechado" : "aberto")+" · Dias trabalhados: "+s.trab+" · Horas extras: "+fmtMin(s.extra)+" · Café a mais: "+fmtMin(s.cafe)+" · Folgas: "+s.folga+" · Faltas: "+s.falta+" · Atestados: "+s.atest+" · Domingos trabalhados: "+s.dom, "Horas extras sem excedente de café: "+fmtMin(s.extraSem)+" · Horas extras com excedente de café: "+fmtMin(s.extraCom)+" · Diferença: "+fmtMin(s.extraDif)+" ("+s.diasCafeAcima+" dia(s) com café acima de 15 min × 15 min)", relDemoTag()], colunas:["Data","Tipo","Jornada","Horas extras","Anexo","Aprovação"], linhas:linhasF, base:"fechamento-mes-"+prefix };
+    return { titulo:"Fechamento do mês — "+mesLbl, subtitulo:quem+(isDemo() ? " · demonstração" : ""), intro:["Status do mês: "+(fechado ? "fechado" : "aberto")+" · Dias trabalhados: "+s.trab+" · Horas extras: "+fmtMin(s.extra)+" · Café a mais: "+fmtMin(s.cafe)+" · Folgas: "+s.folga+" · Faltas: "+s.falta+" · Atestados: "+s.atest+" · Domingos trabalhados: "+s.dom, "Hora extra com desconto da empresa do café: "+fmtMin(s.extraSem)+" · Hora extra sem desconto da empresa do café: "+fmtMin(s.extraCom)+" · Diferença: "+fmtMin(s.extraDif)+" ("+s.diasCafeAcima+" dia(s) com café acima de 15 min × 15 min)", relDemoTag()], colunas:["Data","Tipo","Jornada","Horas extras","Anexo","Aprovação"], linhas:linhasF, base:"fechamento-mes-"+prefix };
   }
   /* Relatórios da equipe (demonstração do Gestor e do RH) */
   var team=getDemoTeam();
