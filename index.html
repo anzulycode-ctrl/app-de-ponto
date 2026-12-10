@@ -34,12 +34,16 @@ button,input,select,textarea{font:inherit;max-width:100%;min-width:0}
 img{max-width:100%}
 button,[role="button"],select,input:not([type="checkbox"]){min-height:48px}
 :focus-visible{outline:3px solid rgba(56,189,248,.65);outline-offset:2px}
-.wrap{max-width:560px;margin:0 auto;padding:16px 14px 112px;width:100%}
-.topbar{background:linear-gradient(180deg,#0C1832,#080F20);color:#fff;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
-.topbar .inner{max-width:560px;margin:0 auto;text-align:center}
-.brand-mark{width:44px;height:44px;border-radius:13px;box-shadow:0 10px 24px rgba(37,99,235,.35)}
-.brand-name{font-family:Sora,sans-serif;font-size:17px;font-weight:800;margin-top:6px;letter-spacing:-.01em}
-.brand-sub{font-size:10.5px;font-weight:800;letter-spacing:.34em;color:var(--accent2);margin-top:2px}
+.wrap{max-width:560px;margin:0 auto;padding:10px 14px 112px;width:100%}
+.topbar{background:linear-gradient(180deg,#0C1832,#080F20);color:#fff;padding:7px 12px;border-bottom:1px solid var(--line)}
+.topbar .inner{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:8px}
+.brand-mark{width:26px;height:26px;border-radius:8px;box-shadow:0 4px 12px rgba(37,99,235,.35);flex:none}
+.brand-name{font-family:Sora,sans-serif;font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.brand-sub{font-size:9px;font-weight:800;letter-spacing:.24em;color:var(--accent2);white-space:nowrap}
+/* Com o app aberto (já logado), o cabeçalho some de vez: a tela inicial
+   ganha esse espaço inteiro e precisa de bem menos rolagem. No login e na
+   vitrine ele fica numa linha só, bem baixinho. */
+body:has(#screen-app:not(.hidden)) .topbar{display:none}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 16px;box-shadow:var(--shadow);margin-bottom:16px}
 .card h2{font-size:18px;margin-bottom:6px;line-height:1.25}
 .card h3{font-size:15.5px;margin-bottom:6px;line-height:1.3}
@@ -102,12 +106,50 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .tabs svg{width:22px;height:22px}
 .greet{display:flex;align-items:center;gap:12px}
 .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#2563eb);display:flex;align-items:center;justify-content:center;font-family:Sora,sans-serif;font-weight:800;color:#fff;font-size:18px;flex:none}
+/* Topo do Início compacto: só a saudação é grande; o resto é pequeno e discreto */
+.card.hero-compact{padding:9px 12px;margin-bottom:8px}
+.hero-compact .greet{gap:9px;align-items:center}
+.hero-compact .avatar{width:30px;height:30px;font-size:13px;box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+.greet-main{flex:1;min-width:0}
+.greet-title-row{display:flex;align-items:center;gap:8px;min-width:0}
+.hero-compact #greeting{font-size:23px;line-height:1.15;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;margin-top:2px;line-height:1.3}
+.hero-meta #user-line{font-size:11.5px;color:#9AABC5;font-weight:700;margin:0}
+.hero-meta .chip{padding:2px 7px;font-size:10px;line-height:1.4;letter-spacing:.01em;opacity:.92}
+.hero-compact .btn-logout-compact{width:auto;min-height:34px;padding:6px 11px;font-size:12.5px;border-radius:9px;flex:none}
+.sync-btn{position:relative;flex:none;width:30px;height:30px;min-height:30px;border-radius:50%;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#fff;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.sync-btn svg{width:16px;height:16px;display:block}
+.sync-btn.is-ok{background:var(--ok);box-shadow:0 0 0 4px rgba(34,197,94,.18),0 2px 8px rgba(0,0,0,.3)}
+.sync-btn.is-syncing{background:var(--warn);color:#221500;box-shadow:0 0 0 4px rgba(245,158,11,.20),0 2px 8px rgba(0,0,0,.3)}
+.sync-btn.is-syncing svg{animation:rot 1s linear infinite}
+.sync-btn.is-off{background:var(--danger);box-shadow:0 0 0 4px rgba(239,68,68,.20),0 2px 8px rgba(0,0,0,.3)}
+#offline-bar{margin:0 0 12px;padding:10px 12px;font-size:13.5px}
+@media(max-width:380px){ .hero-compact #greeting{font-size:20px} }
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--surface2);border-radius:14px;padding:12px}
 .stat .dot{display:block;width:24px;height:6px;border-radius:99px;margin-bottom:8px}
 .stat b{display:block;font-family:Sora,sans-serif;font-size:20px}
 .stat span.lbl{font-size:12.5px;color:var(--muted);font-weight:700}
-.monthband{height:8px;border-radius:99px;margin-bottom:12px}
+/* Dashboard e resumo do Calendário — 6 cards mais importantes em destaque,
+   no topo, em grade 2 colunas; os demais ficam menores, em "Outros do mês".
+   As duas telas usam exatamente a mesma organização e os mesmos estilos. */
+#page-inicio .stats-hero,#page-calendario .stats-hero{gap:8px;margin-top:8px}
+#page-inicio .stat-hero,#page-calendario .stat-hero{background:linear-gradient(160deg,#1B2E52,#162642);border:1.5px solid #3A5A8C;border-radius:14px;padding:10px 11px 9px;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+#page-inicio .stat-hero .dot,#page-calendario .stat-hero .dot{width:26px;height:6px;margin-bottom:6px}
+#page-inicio .stat-hero b,#page-calendario .stat-hero b{font-size:23px;line-height:1.1;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+#page-inicio .stat-hero span.lbl,#page-calendario .stat-hero span.lbl{display:block;font-size:12px;line-height:1.3;color:#D6E4F8;font-weight:800;margin-top:3px}
+#page-inicio .stats-minor,#page-calendario .stats-minor{gap:7px;margin-top:7px}
+#page-inicio .stat-minor,#page-calendario .stat-minor{background:#0E1A30;border:1px solid var(--line);border-radius:12px;padding:7px 10px;box-shadow:none}
+#page-inicio .stat-minor .dot,#page-calendario .stat-minor .dot{width:20px;height:5px;margin-bottom:4px;opacity:.85}
+#page-inicio .stat-minor b,#page-calendario .stat-minor b{font-size:16px;line-height:1.15;color:#E6EEF9}
+#page-inicio .stat-minor span.lbl,#page-calendario .stat-minor span.lbl{font-size:12px;color:var(--muted)}
+#page-inicio .dash-minor-label,#page-calendario .dash-minor-label{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
+.monthband{height:6px;border-radius:99px;margin-bottom:8px}
+/* Cartão do Dashboard enxuto: botão, título e resumo colados, sem folga */
+.dash-card{padding:13px 12px}
+.dash-card #btn-go-registrar{min-height:46px;padding:10px 14px}
+.dash-card #dash-title{font-size:17px;margin-bottom:2px}
+.dash-card #dash-sub{font-size:12.5px;margin:0;line-height:1.4}
 .faces{display:flex;justify-content:space-between;gap:6px;margin:12px 0}
 .face{flex:1;text-align:center;opacity:.38;transition:.2s}
 .face.on{opacity:1;transform:scale(1.08)}
@@ -122,9 +164,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 .meme-stat span{display:block;font-family:Manrope,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.85;line-height:1.3}
 .meme-stat b{display:block;font-family:Sora,sans-serif;font-size:17px;font-weight:800;margin-top:3px;line-height:1.15;font-variant-numeric:tabular-nums}
 .grid-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
-.grid-cal button{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;padding:8px 0;font-weight:800;cursor:pointer;min-height:44px;font-size:14.5px;line-height:1;display:flex;align-items:center;justify-content:center;width:100%}
+.grid-cal button{position:relative;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;padding:6px 1px 5px;font-weight:800;cursor:pointer;min-height:50px;font-size:14.5px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%}
 .grid-cal button.sel{color:#fff;border-color:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .grid-cal button.locked{opacity:1}
+.grid-cal .cal-num{line-height:1}
+.grid-cal button.has-cafe-over{border-color:rgba(245,158,11,.75)}
+.cafe-badge{display:inline-block;background:#f59e0b;color:#221500;font-size:8.5px;font-weight:800;line-height:1.25;letter-spacing:.01em;padding:1px 4px;border-radius:99px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.cafe-desconto-alert{margin:0 0 10px;text-align:left}
+@media(max-width:380px){ .cafe-badge{font-size:8px;padding:1px 3px} }
 .grid-cal .dow{background:none;border:0;font-size:11px;color:var(--muted);text-align:center;font-weight:800;padding:4px 0 2px;letter-spacing:.06em}
 .cal-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .cal-summary{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -235,7 +282,7 @@ input[type="file"]{padding:12px;width:100%}
   .wrap{padding:14px 12px 110px}
   .card{padding:15px 14px;border-radius:16px}
   .grid-cal{gap:5px}
-  .grid-cal button{min-height:42px;border-radius:11px;font-size:14px}
+  .grid-cal button{min-height:50px;border-radius:11px;font-size:14px}
   .day-card{padding:14px 12px}
   .stats{grid-template-columns:1fr 1fr}
 }
@@ -243,11 +290,11 @@ input[type="file"]{padding:12px;width:100%}
 .result-big{font-family:Sora,sans-serif;font-size:27px;font-weight:800;text-align:center}
 .cafe-back{background:var(--surface2);border-radius:14px;padding:14px 12px;text-align:center;margin-top:12px}
 .cafe-back .t{font-family:Sora,sans-serif;font-size:33px;font-weight:800;line-height:1.15}
-@media(min-width:700px){ .wrap{padding-top:20px} .stats{grid-template-columns:repeat(3,1fr)} }
+@media(min-width:700px){ .wrap{padding-top:20px} .stats{grid-template-columns:repeat(3,1fr)} #page-inicio .stats,#page-calendario .stats{grid-template-columns:1fr 1fr} }
 #alarm-banner{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,520px);z-index:90;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-radius:16px;padding:16px 15px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5);animation:rise .3s ease both}
 #alarm-banner-text{font-family:Sora,sans-serif;font-size:17px;font-weight:800;line-height:1.35;margin-bottom:10px}
 #alarm-banner .btn{background:#fff;color:#7c3aed;box-shadow:none}
-#offline-bar{margin:-6px 0 18px;padding:11px 14px;font-size:14px}
+#offline-bar{margin:0 0 12px;padding:10px 12px;font-size:13.5px}
 .pend-tag{display:inline-block;padding:2px 8px;border-radius:99px;background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.45);font-size:11px;font-weight:800;margin-left:6px;vertical-align:2px}
 #logout-modal{position:fixed;inset:0;background:rgba(3,7,16,.74);z-index:120;display:flex;align-items:flex-end;justify-content:center;padding:16px}
 #logout-modal .box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 16px;max-width:520px;width:100%;box-shadow:var(--shadow);animation:rise .25s ease both}
@@ -405,6 +452,17 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
 .rep-label{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin:14px 0 0}
 .rep-label:first-of-type{margin-top:4px}
 @media(max-width:380px){ .cc-cell{min-height:50px;padding:5px 3px 6px} .cc-dot{width:8px;height:8px} }
+/* Área Admin real: poucos grupos recolhíveis (details), um aberto por vez
+   na prática — cada grupo guarda seus cartões sem empilhar tudo na tela. */
+details.adm-group{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+details.adm-group>summary{list-style:none;cursor:pointer;padding:15px 16px;display:flex;align-items:center;gap:10px;font-family:Sora,sans-serif;font-weight:800;font-size:16.5px;line-height:1.25;min-height:52px}
+details.adm-group>summary::-webkit-details-marker{display:none}
+details.adm-group>summary .adm-group-hint{flex:1;font-family:Manrope,sans-serif;font-weight:700;font-size:12px;color:var(--muted);text-align:right;line-height:1.35}
+details.adm-group>summary .adm-chev{flex:none;color:var(--accent2);font-size:15px;transition:transform .25s ease}
+details.adm-group[open]>summary .adm-chev{transform:rotate(180deg)}
+details.adm-group .adm-group-body{padding:0 12px 12px}
+details.adm-group .adm-group-body>.card{box-shadow:none;margin-bottom:10px}
+details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} html{scroll-behavior:auto} }
 </style>
 </head>
@@ -525,14 +583,11 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
         <h3>Rodar o SQL no Supabase — uma única vez</h3>
         <p class="muted">O login só começa a funcionar depois que as tabelas e funções são criadas no Supabase. É este passo único que libera a entrada de todo mundo — inclusive a sua, Ana Luiza: o SQL já cadastra o crachá <b>141671</b> como Ana Luiza. O SQL atualizado também cria a coluna e as funções do <b>PIN de 4 dígitos</b> — quem já tinha cadastro ganha o PIN na próxima entrada, sem perder nenhum registro.</p>
         <ol class="steps">
-          <li>Toque em <b>Copiar SQL</b> aqui embaixo.</li>
+          <li>O botão <b>Copiar SQL</b> fica só na <b>área Admin</b> do app (grupo <b>Banco de dados</b>) — aqui embaixo dá para <b>ver o SQL</b>, conferir e copiar manualmente se precisar.</li>
           <li>Abra o painel do seu projeto no <b>Supabase</b> → menu <b>SQL Editor</b> → <b>New query</b>.</li>
           <li>Cole o SQL e toque em <b>Run</b>. Tem que rodar até o fim, sem erro.</li>
           <li>Volte aqui e toque em <b>Já rodei — testar e entrar</b>.</li>
         </ol>
-        <button class="btn" id="btn-copy-sql-login">Copiar SQL das tabelas</button>
-        <div id="copy-msg-login"></div>
-        <div style="height:8px"></div>
         <button class="btn secondary" id="btn-setup-retest">Já rodei — testar e entrar</button>
         <details style="margin-top:12px">
           <summary style="font-weight:700;cursor:pointer;padding:8px 0">Ver o SQL</summary>
@@ -565,7 +620,7 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
           <h2 class="show-title">A Calculadora de Ponto que fecha o mês por você</h2>
         </div>
       </div>
-      <p class="show-sub">Soma automática ao vivo, meta de <b>01h50</b> e limite de <b>01h59</b> vigiados, fechamento do mês com exportação — e cada pessoa só vê os próprios dados, com crachá + PIN.</p>
+      <p class="show-sub">Soma automática ao vivo, meta de horas extras <b>que a pessoa define</b> e limite de <b>01h59</b> vigiados, fechamento do mês com exportação — e cada pessoa só vê os próprios dados, com crachá + PIN.</p>
       <div class="show-points">
         <div class="show-point"><b>⏱️ O mês fecha sem planilha</b><span>Horas extras, café excedente, faltas, folgas e atestados já somados dia a dia — no fim do mês, o resumo sai pronto para conferir e exportar para a folha.</span></div>
         <div class="show-point"><b>🛡️ Ninguém estoura o ponto sem perceber</b><span>Meta e limite vigiados na hora de somar, com alertas e carinhas: a funcionária sabe a hora de sair antes de passar do limite.</span></div>
@@ -672,37 +727,49 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
       </div>
     </div>
 
-    <div class="card hero">
+    <div class="card hero hero-compact">
       <div class="greet">
         <div class="avatar" id="avatar-initials">A</div>
-        <div style="flex:1">
-          <h2 id="greeting">Olá!</h2>
-          <p class="muted" id="user-line" style="margin:2px 0 0"></p>
+        <div class="greet-main">
+          <div class="greet-title-row">
+            <h2 id="greeting">Olá!</h2>
+            <button type="button" id="sync-status-btn" class="sync-btn is-ok" aria-label="Tudo sincronizado — toque para ver o status completo" aria-expanded="false" aria-controls="offline-bar" title="Tudo sincronizado — toque para ver detalhes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+          </div>
+          <div class="hero-meta">
+            <span id="user-line"></span>
+            <span class="chip hidden" id="demo-chip" style="background:#d97706">🎭 Demonstração</span>
+            <span class="chip hidden" id="admin-chip" style="background:var(--meta)">Administradora</span>
+          </div>
         </div>
-        <button class="btn secondary small" id="btn-logout">Sair</button>
+        <button class="btn secondary small btn-logout-compact" id="btn-logout">Sair</button>
       </div>
-      <p style="margin:10px 0 0"><span class="chip" id="protected-chip" style="background:var(--ok)">🛡️ Protegido no Supabase</span> <span class="chip hidden" id="demo-chip" style="background:#d97706">🎭 Demonstração — dados de exemplo</span> <span class="chip hidden" id="admin-chip" style="background:var(--meta)">Administradora</span></p>
     </div>
-    <div id="offline-bar" class="alert warn hidden" role="status"></div>
+    <div id="offline-bar" class="alert ok hidden" role="status"></div>
 
     <!-- INÍCIO -->
     <div class="tabpage" id="page-inicio">
-      <div class="card">
+      <div class="card dash-card">
         <div class="monthband" id="dash-band"></div>
+        <button class="btn" id="btn-go-registrar">Registrar ponto de hoje</button>
+        <div style="height:8px"></div>
         <h2 id="dash-title">Resumo do mês</h2>
         <p class="muted" id="dash-sub"></p>
-        <div class="stats" style="margin-top:12px">
-          <div class="stat"><span class="dot" style="background:#3478F6"></span><b id="st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
-          <div class="stat"><span class="dot" style="background:#7c3aed"></span><b id="st-extra">00h00</b><span class="lbl">Horas extras no mês</span></div>
-          <div class="stat"><span class="dot" style="background:#d97706"></span><b id="st-cafe">00h00</b><span class="lbl">Café a mais (além dos 15 min/dia)</span></div>
-          <div class="stat"><span class="dot" style="background:#0284c7"></span><b id="st-dom">0</b><span class="lbl">Domingos trabalhados</span></div>
-          <div class="stat"><span class="dot" style="background:#16a34a"></span><b id="st-folga">0</b><span class="lbl">Folgas</span></div>
-          <div class="stat"><span class="dot" style="background:#dc2626"></span><b id="st-falta">0</b><span class="lbl">Faltas</span></div>
-          <div class="stat"><span class="dot" style="background:#0891b2"></span><b id="st-atest">0</b><span class="lbl">Atestados</span></div>
-          <div class="stat"><span class="dot" style="background:#0d9488"></span><b id="st-banco">00h00</b><span class="lbl">Banco de horas no mês (extras − faltas)</span></div>
+        <div class="stats stats-hero" aria-label="Resumo mais importante do mês">
+          <div class="stat stat-hero"><span class="dot" style="background:#3478F6"></span><b id="st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
+          <div class="stat stat-hero"><span class="dot" style="background:#f59e0b"></span><b id="st-cafe">00h00</b><span class="lbl">Café a mais (além dos 15 min/dia)</span></div>
+          <div class="stat stat-hero"><span class="dot" style="background:#f87171"></span><b id="st-extra-sem">00h00</b><span class="lbl">Horas extras sem excedente de café</span></div>
+          <div class="stat stat-hero"><span class="dot" style="background:#22c55e"></span><b id="st-extra-com">00h00</b><span class="lbl">Horas extras com excedente de café</span></div>
+          <div class="stat stat-hero"><span class="dot" style="background:#fb923c"></span><b id="st-dias-cafe">0</b><span class="lbl">Dias que extrapolei o café</span></div>
+          <div class="stat stat-hero"><span class="dot" style="background:#fbbf24"></span><b id="st-extra-dif">00h00</b><span class="lbl">Diferença do café no mês</span></div>
         </div>
-        <div style="height:12px"></div>
-        <button class="btn" id="btn-go-registrar">Registrar ponto de hoje</button>
+        <p class="dash-minor-label" id="dash-minor-label">Outros do mês</p>
+        <div class="stats stats-minor" aria-labelledby="dash-minor-label">
+          <div class="stat stat-minor"><span class="dot" style="background:#0284c7"></span><b id="st-dom">0</b><span class="lbl">Domingos trabalhados</span></div>
+          <div class="stat stat-minor"><span class="dot" style="background:#16a34a"></span><b id="st-folga">0</b><span class="lbl">Folgas</span></div>
+          <div class="stat stat-minor"><span class="dot" style="background:#dc2626"></span><b id="st-falta">0</b><span class="lbl">Faltas</span></div>
+          <div class="stat stat-minor"><span class="dot" style="background:#0891b2"></span><b id="st-atest">0</b><span class="lbl">Atestados</span></div>
+        </div>
+        <p class="muted" id="st-cafe-regra" style="margin:8px 0 0;font-size:12.5px;line-height:1.4">Regra do café: até 15 min conta como trabalho. Passou de 15 min, a empresa desconta os 15 min inteiros daquele dia.</p>
       </div>
       <div class="card hidden" id="card-fechar-mes">
         <h2>📋 Fechamento do mês</h2>
@@ -770,27 +837,6 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
         <h3 style="margin-top:18px">Acompanhamento</h3>
         <div id="sol-minhas"><p class="muted">Carregando…</p></div>
       </div>
-      <div class="card" id="card-relatorios">
-        <h2>📈 Relatórios do mês</h2>
-        <p class="muted" style="margin:0 0 4px">Gerados na hora, dos registros deste mês: o relatório individual completo (dia a dia, com trabalhadas, extra e saldo) e o banco de horas (saldo acumulado, com falta descontando a jornada do dia). Escolha o formato — CSV, PDF ou Excel (.xlsx) de verdade, com os mesmos dados.</p>
-        <p class="rep-label">Relatório individual</p>
-        <div class="fmt-row">
-          <button type="button" class="btn secondary" id="btn-rel-mes">⬇️ CSV</button>
-          <button type="button" class="btn secondary" id="btn-rel-mes-pdf">⬇️ PDF</button>
-          <button type="button" class="btn secondary" id="btn-rel-mes-xlsx">⬇️ Excel</button>
-        </div>
-        <p class="rep-label">Banco de horas</p>
-        <div class="fmt-row">
-          <button type="button" class="btn secondary" id="btn-rel-banco">⬇️ CSV</button>
-          <button type="button" class="btn secondary" id="btn-rel-banco-pdf">⬇️ PDF</button>
-          <button type="button" class="btn secondary" id="btn-rel-banco-xlsx">⬇️ Excel</button>
-        </div>
-        <div id="rel-msg"></div>
-      </div>
-      <div class="card">
-        <h3>Últimos registros</h3>
-        <div id="recent-list"><p class="muted">Carregando…</p></div>
-      </div>
     </div>
 
     <!-- REGISTRAR -->
@@ -830,6 +876,7 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
         <div class="card">
           <div class="blk-label">Bloco 2 · Horários do dia</div>
           <div id="times-box"></div>
+          <div id="reg-cafe-alert" aria-live="polite"></div>
         </div>
         <div class="card extra-card">
           <div class="extra-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>HORAS EXTRAS DO DIA</div>
@@ -954,32 +1001,49 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
           <span><i style="background:#dc2626"></i> Falta sem atestado</span>
           <span><i style="background:#0891b2"></i> Atestado</span>
           <span><i style="background:transparent;border-style:dashed"></i> Livre</span>
+          <span><span class="cafe-badge">café +</span> Café extrapolado — os 15 min serão descontados deste dia</span>
         </div>
         <div class="cal-summary" aria-label="Resumo do mês exibido no calendário">
           <h3 id="cal-sum-title" style="margin:0 0 2px;font-size:15.5px">Resumo do mês</h3>
           <p class="muted" id="cal-sum-sub" style="margin:0"></p>
-          <div class="stats" style="margin-top:12px">
-            <div class="stat"><span class="dot" style="background:#3478F6"></span><b id="cal-st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
-            <div class="stat"><span class="dot" style="background:#7c3aed"></span><b id="cal-st-extra">00h00</b><span class="lbl">Horas extras no mês</span></div>
-            <div class="stat"><span class="dot" style="background:#d97706"></span><b id="cal-st-cafe">00h00</b><span class="lbl">Café a mais (além dos 15 min/dia)</span></div>
-            <div class="stat"><span class="dot" style="background:#0284c7"></span><b id="cal-st-dom">0</b><span class="lbl">Domingos trabalhados</span></div>
-            <div class="stat"><span class="dot" style="background:#16a34a"></span><b id="cal-st-folga">0</b><span class="lbl">Folgas</span></div>
-            <div class="stat"><span class="dot" style="background:#dc2626"></span><b id="cal-st-falta">0</b><span class="lbl">Faltas</span></div>
-            <div class="stat"><span class="dot" style="background:#0891b2"></span><b id="cal-st-atest">0</b><span class="lbl">Atestados</span></div>
-            <div class="stat"><span class="dot" style="background:#0d9488"></span><b id="cal-st-banco">00h00</b><span class="lbl">Banco de horas no mês (extras − faltas)</span></div>
+          <div class="stats stats-hero" aria-label="Resumo mais importante do mês">
+            <div class="stat stat-hero"><span class="dot" style="background:#3478F6"></span><b id="cal-st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
+            <div class="stat stat-hero"><span class="dot" style="background:#f59e0b"></span><b id="cal-st-cafe">00h00</b><span class="lbl">Café a mais (além dos 15 min/dia)</span></div>
+            <div class="stat stat-hero"><span class="dot" style="background:#f87171"></span><b id="cal-st-extra-sem">00h00</b><span class="lbl">Horas extras sem excedente de café</span></div>
+            <div class="stat stat-hero"><span class="dot" style="background:#22c55e"></span><b id="cal-st-extra-com">00h00</b><span class="lbl">Horas extras com excedente de café</span></div>
+            <div class="stat stat-hero"><span class="dot" style="background:#fb923c"></span><b id="cal-st-dias-cafe">0</b><span class="lbl">Dias que extrapolei o café</span></div>
+            <div class="stat stat-hero"><span class="dot" style="background:#fbbf24"></span><b id="cal-st-extra-dif">00h00</b><span class="lbl">Diferença do café no mês</span></div>
           </div>
+          <p class="dash-minor-label" id="cal-minor-label">Outros do mês</p>
+          <div class="stats stats-minor" aria-labelledby="cal-minor-label">
+            <div class="stat stat-minor"><span class="dot" style="background:#0284c7"></span><b id="cal-st-dom">0</b><span class="lbl">Domingos trabalhados</span></div>
+            <div class="stat stat-minor"><span class="dot" style="background:#16a34a"></span><b id="cal-st-folga">0</b><span class="lbl">Folgas</span></div>
+            <div class="stat stat-minor"><span class="dot" style="background:#dc2626"></span><b id="cal-st-falta">0</b><span class="lbl">Faltas</span></div>
+            <div class="stat stat-minor"><span class="dot" style="background:#0891b2"></span><b id="cal-st-atest">0</b><span class="lbl">Atestados</span></div>
+          </div>
+          <p class="muted" id="cal-cafe-regra" style="margin:12px 0 0">Regra do café: até 15 min conta como trabalho. Passou de 15 min, a empresa desconta os 15 min inteiros daquele dia — por isso os dois totais acima são diferentes.</p>
+          <div style="height:12px"></div>
+          <button type="button" class="btn secondary" id="btn-cal-pdf-mes">⬇️ Baixar PDF do mês</button>
+          <div id="cal-pdf-msg"></div>
         </div>
         <div id="cal-detail"></div>
       </div>
-      <div class="card">
-        <h2>Cofre de segurança</h2>
-        <p class="muted">Seus pontos ficam no Supabase, ligados ao seu crachá. Faça também uma cópia em arquivo para guardar onde quiser.</p>
-        <div class="alert warn hidden" id="demo-backup-note">🎭 <b>Demonstração — dados de exemplo:</b> estes registros ficam só neste aparelho e nunca vão para o Supabase. A restauração de arquivo fica desativada na demonstração.</div>
-        <button class="btn secondary" id="btn-export">Baixar cópia dos meus pontos (.json)</button>
-        <div style="height:8px"></div>
-        <label for="import-file" style="margin-top:0">Restaurar de um arquivo</label>
-        <input type="file" id="import-file" accept=".json,application/json">
-        <div id="backup-msg"></div>
+      <div class="card" id="card-relatorios">
+        <h2>📈 Relatórios do mês</h2>
+        <p class="muted" style="margin:0 0 4px">Gerados na hora, dos registros deste mês: o relatório individual completo (dia a dia, com trabalhadas, extra e saldo) e o banco de horas (saldo acumulado, com falta descontando a jornada do dia). Escolha o formato — CSV, PDF ou Excel (.xlsx) de verdade, com os mesmos dados.</p>
+        <p class="rep-label">Relatório individual</p>
+        <div class="fmt-row">
+          <button type="button" class="btn secondary" id="btn-rel-mes">⬇️ CSV</button>
+          <button type="button" class="btn secondary" id="btn-rel-mes-pdf">⬇️ PDF</button>
+          <button type="button" class="btn secondary" id="btn-rel-mes-xlsx">⬇️ Excel</button>
+        </div>
+        <p class="rep-label">Banco de horas</p>
+        <div class="fmt-row">
+          <button type="button" class="btn secondary" id="btn-rel-banco">⬇️ CSV</button>
+          <button type="button" class="btn secondary" id="btn-rel-banco-pdf">⬇️ PDF</button>
+          <button type="button" class="btn secondary" id="btn-rel-banco-xlsx">⬇️ Excel</button>
+        </div>
+        <div id="rel-msg"></div>
       </div>
     </div>
 
@@ -1229,7 +1293,7 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
       <div class="card">
         <div class="monthband" id="adm-band"></div>
         <h2>Administração — Ana Luiza</h2>
-        <p class="muted">Demonstração da área de quem <b>configura a empresa</b>: departamentos, usuários e permissões, jornadas e parâmetros de cálculo, central de solicitações, testes do motor e auditoria. Tudo fictício, só neste aparelho — <b>esta demonstração não está conectada a nenhum banco de dados</b>. O login e o banco que o app real já usa continuam exatamente como estão, fora desta demonstração e sem nenhuma alteração.</p>
+        <p class="muted">Demonstração da área de quem <b>configura a empresa</b>: departamentos, usuários e permissões, jornadas e parâmetros de cálculo, central de solicitações e auditoria. Tudo fictício, só neste aparelho — <b>esta demonstração não está conectada a nenhum banco de dados</b>. O login e o banco que o app real já usa continuam exatamente como estão, fora desta demonstração e sem nenhuma alteração.</p>
         <div class="stats" style="margin-top:12px">
           <div class="stat"><span class="dot" style="background:#3478F6"></span><b>7</b><span class="lbl">Funcionárias na empresa fictícia</span></div>
           <div class="stat"><span class="dot" style="background:#7c3aed"></span><b>3</b><span class="lbl">Departamentos</span></div>
@@ -1261,7 +1325,7 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
         <div class="list-item"><span><b>Jornada 07h20</b></span><b>440 min</b></div>
         <div class="list-item"><span><b>Jornada 08h24</b></span><b>504 min</b></div>
         <div class="list-item"><span><b>Café incluído na jornada</b><br><span class="muted">Só o que passa disso desconta</span></span><b>15 min</b></div>
-        <div class="list-item"><span><b>Meta de hora extra</b></span><b>01h50</b></div>
+        <div class="list-item"><span><b>Meta de hora extra</b><br><span class="muted">Definida pela pessoa em Configurações, na área Admin</span></span><b id="adm-meta-val">01h50</b></div>
         <div class="list-item"><span><b>Limite operacional</b></span><b>01h59</b></div>
         <div class="list-item"><span><b>Tolerância de atraso na entrada</b></span><b>10 min</b></div>
         <label for="adm-jornada-custom">Jornada personalizada (HH:MM)</label>
@@ -1282,11 +1346,9 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
       </div>
 
       <div class="card">
-        <h3>🧪 Motor de cálculo — testes automáticos</h3>
-        <p class="muted" style="margin:0 0 10px">O mesmo motor que soma todos os pontos do app, testado agora, neste aparelho: jornadas 07h20 e 08h24, jornada personalizada, café de 15 min só com excedente, almoço configurável, domingo, feriado, falta, atraso, banco de horas e virada de dia — tudo em minutos inteiros.</p>
-        <div id="adm-testes"><p class="muted">Carregando…</p></div>
-        <div style="height:10px"></div>
-        <button type="button" class="btn secondary" id="btn-adm-testes">Rodar os testes de novo</button>
+        <h3>🔧 Testes e configurações de verdade</h3>
+        <p class="muted" style="margin:0 0 10px">Os testes do motor de cálculo, a meta, o SQL e a publicação ficam na <b>área Admin real</b> do app — esta demonstração não mexe em nada disso.</p>
+        <button type="button" class="btn secondary" id="btn-adm-real-link">Ir para a área Admin real (sair da demonstração)</button>
       </div>
 
       <div class="card">
@@ -1307,21 +1369,56 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
     <div class="tabpage hidden admin-only" id="page-publicar">
       <div class="card" style="border-color:var(--meta)">
         <p style="margin:0 0 6px"><span class="chip" style="background:var(--meta)">Área da administradora</span></p>
-        <h2>Configurações, scripts e publicação</h2>
-        <p class="muted">Esta área só aparece na sua tela, Ana Luiza — crachá 141671, dona do app. SQL, Supabase, GitHub, Netlify e downloads do projeto ficam só aqui. Quem entra com outro crachá não vê esta aba nem nenhum script.</p>
+        <h2>Admin — Ana Luiza</h2>
+        <p class="muted">Esta área só aparece na sua tela — crachá 141671, dona do app. Está dividida em 4 grupos: toque num grupo para abrir ou fechar. Quem entra com outro crachá não vê esta aba nem nenhum script.</p>
+      </div>
+      <details class="adm-group" open>
+        <summary>Uso do dia <span class="adm-group-hint">Meta de horas extras e redefinir PIN</span><span class="adm-chev" aria-hidden="true">▾</span></summary>
+        <div class="adm-group-body">
+      <div class="card" id="card-configuracoes">
+        <h2>⚙️ Configurações</h2>
+        <p class="muted" style="margin:0">A meta de horas extras não é mais fixa: defina a sua. A calculadora de jornada, os alertas e as carinhas passam a usar a meta que você salvar aqui, neste aparelho.</p>
+        <label for="cfg-meta">Minha meta de horas extras por dia</label>
+        <input type="text" class="time-in" id="cfg-meta" inputmode="numeric" autocomplete="off" placeholder="–:–" aria-label="Minha meta de horas extras por dia (horas e minutos)">
+        <p class="muted" id="cfg-meta-atual" style="margin:8px 0 0"></p>
+        <div style="height:12px"></div>
+        <button type="button" class="btn" id="btn-save-meta">Salvar minha meta</button>
+        <div id="cfg-meta-msg"></div>
       </div>
       <div class="card">
-        <h2>Colocar online: GitHub → Netlify</h2>
-        <p class="muted">Esta página <b>é</b> o projeto: um único <code>index.html</code> que fala direto com o seu Supabase. Sem servidor, sem build.</p>
+        <h2>Redefinir PIN de um funcionário</h2>
+        <p class="muted">Só você, administradora, vê este formulário. Se alguém esquecer o PIN, digite o crachá da pessoa e o PIN novo — sem lista de pessoas, como sempre. Para sua segurança, o servidor confere <b>o seu próprio PIN de administradora</b> antes de trocar o de alguém. Ao redefinir, as sessões da pessoa são encerradas e ela entra de novo com o PIN novo.</p>
+        <label for="admin-pin-own" style="margin-top:0">Seu PIN de administradora</label>
+        <input type="password" class="pin-in" id="admin-pin-own" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Seu PIN" autocomplete="current-password">
+        <label for="admin-pin-badge">Crachá da pessoa</label>
+        <input type="text" id="admin-pin-badge" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Número do crachá" autocomplete="off">
+        <label for="admin-pin-new">Novo PIN (4 dígitos)</label>
+        <input type="password" class="pin-in" id="admin-pin-new" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Novo PIN" autocomplete="new-password">
+        <label for="admin-pin-confirm">Confirme o novo PIN</label>
+        <input type="password" class="pin-in" id="admin-pin-confirm" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Repita o PIN" autocomplete="new-password">
+        <div style="height:12px"></div>
+        <button class="btn" id="btn-admin-pin-reset">Redefinir PIN</button>
+        <div id="admin-pin-msg"></div>
+      </div>
+        </div>
+      </details>
+      <details class="adm-group">
+        <summary>Publicar o app <span class="adm-group-hint">Vercel (principal) · Netlify (alternativa) · downloads</span><span class="adm-chev" aria-hidden="true">▾</span></summary>
+        <div class="adm-group-body">
+      <div class="card">
+        <h2>Colocar online: GitHub → Vercel</h2>
+        <p class="muted">Esta página <b>é</b> o projeto: um único <code>index.html</code> que fala direto com o seu Supabase. Sem servidor, sem build. A hospedagem principal é a <b>Vercel</b> — é ela que está no ar em <b>app-de-ponto-zeta.vercel.app</b>.</p>
+        <p class="rep-label" style="margin-top:10px">Vercel — hospedagem principal</p>
         <ol class="steps">
           <li>Baixe os arquivos do projeto com os botões abaixo — o app, a logo, o ícone e as configurações.</li>
-          <li>No <b>GitHub</b>: crie um repositório novo (ex.: <code>app-de-ponto</code>) e envie os arquivos (<b>Add file → Upload files</b>). Crie a pasta <code>assets</code> e coloque nela <code>logo.png</code>, <code>logo-az.png</code>, <code>icon-512.png</code>, <code>icon-192.png</code> e <code>manifest.webmanifest</code> — são os ícones e o manifest do aplicativo (PWA).</li>
+          <li>No <b>GitHub</b>: use o repositório <code>app-de-ponto</code> e envie os arquivos (<b>Add file → Upload files</b>). Crie a pasta <code>assets</code> e coloque nela <code>logo.png</code>, <code>logo-az.png</code>, <code>icon-512.png</code>, <code>icon-192.png</code> e <code>manifest.webmanifest</code> — são os ícones e o manifest do aplicativo (PWA).</li>
           <li>Envie também o <code>sw.js</code> — mas ele vai na <b>raiz do repositório</b>, ao lado do <code>index.html</code>, <b>não</b> dentro de <code>assets</code>. É ele que faz o app abrir sem internet: o navegador só deixa o service worker cuidar da página principal se ele estiver na raiz.</li>
-          <li>Na <b>Netlify</b>: <b>Add new site → Import an existing project → GitHub</b>, escolha o repositório.</li>
-          <li>Build command: <b>deixe vazio</b>. Publish directory: <b><code>.</code></b> (ponto). Toque em <b>Deploy</b>.</li>
-          <li>Pronto: a Netlify gera o link público. Toda vez que o código mudar no GitHub, ela publica sozinha.</li>
-          <li>No celular: abra o link, toque em “Adicionar à tela inicial” e use como aplicativo (PWA simples via manifest incluído).</li>
+          <li>Na <b>Vercel</b>: <b>Add New → Project → Import</b> do GitHub, escolha o repositório <code>app-de-ponto</code>. Framework: <b>Other</b>; build command e output: <b>deixe como está</b> (site estático, sem build). Toque em <b>Deploy</b>.</li>
+          <li>Pronto: o endereço de produção é <b>app-de-ponto-zeta.vercel.app</b>. Toda vez que o código mudar no GitHub, a Vercel publica sozinha nesse mesmo endereço.</li>
+          <li>No celular: abra o link de produção, toque em “Adicionar à tela inicial” e use como aplicativo (PWA via manifest incluído).</li>
         </ol>
+        <p class="rep-label">Netlify — só alternativa</p>
+        <p class="muted">A Netlify continua existindo, mas <b>não é a principal</b> (o plano gratuito dela mostra o selo “Powered by Netlify”). Se um dia precisar dela: <b>Add new site → Import an existing project → GitHub</b>, mesmo repositório, build command vazio e publish directory <code>.</code> — o arquivo <code>netlify.toml</code> abaixo é só para esse caso.</p>
         <button class="btn" id="btn-dl-html">Baixar index.html (o app)</button>
         <div style="height:8px"></div>
         <div class="row">
@@ -1343,6 +1440,11 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
         </div>
         <p class="muted">As imagens e o <code>manifest.webmanifest</code> vão na pasta <code>assets</code> do repositório — é de lá que o app mostra a logo da Anzuly Code e o ícone “Calculadora de Horas” na tela inicial do celular. O <code>sw.js</code> é a exceção: ele vai na <b>raiz</b>, ao lado do <code>index.html</code> — é ele que guarda o app no aparelho para abrir sem internet.</p>
       </div>
+        </div>
+      </details>
+      <details class="adm-group">
+        <summary>Banco de dados <span class="adm-group-hint">Supabase · Copiar SQL · Testar conexão</span><span class="adm-chev" aria-hidden="true">▾</span></summary>
+        <div class="adm-group-body">
       <div class="card">
         <h2>Supabase deste app</h2>
         <p class="muted"><span class="status-dot" id="sb-dot" style="background:var(--warn)"></span><span id="sb-status">Verificando…</span></p>
@@ -1358,21 +1460,11 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
         <div class="alert info">Sigilo: as tabelas ficam fechadas para leitura direta — o app só acessa os dados por funções, e não existe lista de pessoas para ver. A entrada pede <b>crachá + PIN de 4 dígitos</b>: o PIN fica guardado no banco só como hash (criptografado, nunca em texto puro) e nenhuma função devolve o PIN ou o hash — só diz se a pessoa já tem PIN. Na entrada, o servidor emite um <b>token de sessão</b> e todas as funções de registros (listar, salvar, apagar) conferem esse token no servidor: o crachá sozinho não lê nem altera mais nada. Criar PIN só funciona para quem ainda não tem; trocar o PIN de alguém só pela função de redefinição, que confere o seu PIN de administradora no servidor.</div>
         <div class="alert warn">Migração do PIN: quem já tinha cadastro antes do PIN continua com <b>todos os registros intactos</b>. Para o PIN começar a valer, rode o <b>SQL atualizado uma única vez</b> no SQL Editor do Supabase (botão Copiar SQL aqui em cima): ele só adiciona a coluna do PIN e as novas funções — não apaga nem altera nenhum registro. Na próxima entrada, cada pessoa cria o próprio PIN.</div>
       </div>
-      <div class="card">
-        <h2>Redefinir PIN de um funcionário</h2>
-        <p class="muted">Só você, administradora, vê este formulário. Se alguém esquecer o PIN, digite o crachá da pessoa e o PIN novo — sem lista de pessoas, como sempre. Para sua segurança, o servidor confere <b>o seu próprio PIN de administradora</b> antes de trocar o de alguém. Ao redefinir, as sessões da pessoa são encerradas e ela entra de novo com o PIN novo.</p>
-        <label for="admin-pin-own" style="margin-top:0">Seu PIN de administradora</label>
-        <input type="password" class="pin-in" id="admin-pin-own" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Seu PIN" autocomplete="current-password">
-        <label for="admin-pin-badge">Crachá da pessoa</label>
-        <input type="text" id="admin-pin-badge" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Número do crachá" autocomplete="off">
-        <label for="admin-pin-new">Novo PIN (4 dígitos)</label>
-        <input type="password" class="pin-in" id="admin-pin-new" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Novo PIN" autocomplete="new-password">
-        <label for="admin-pin-confirm">Confirme o novo PIN</label>
-        <input type="password" class="pin-in" id="admin-pin-confirm" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Repita o PIN" autocomplete="new-password">
-        <div style="height:12px"></div>
-        <button class="btn" id="btn-admin-pin-reset">Redefinir PIN</button>
-        <div id="admin-pin-msg"></div>
-      </div>
+        </div>
+      </details>
+      <details class="adm-group">
+        <summary>Projeto e testes <span class="adm-group-hint">Motor de cálculo e relatório do projeto</span><span class="adm-chev" aria-hidden="true">▾</span></summary>
+        <div class="adm-group-body">
       <div class="card">
         <h2>🧪 Motor de cálculo — testes automáticos</h2>
         <p class="muted">Um único motor soma todos os pontos do app (antes a conta vivia solta numa função só): jornadas 07h20 e 08h24, jornada personalizada, café de 15 min descontando só o excedente, almoço configurável, domingo de 4 pontos, feriado, falta, atraso, compensação e virada de dia — tudo em <b>minutos inteiros</b>. Os testes abaixo rodam de verdade, agora, neste aparelho:</p>
@@ -1434,22 +1526,16 @@ select.gest-select{width:100%;padding:11px 14px;border:1.5px solid var(--line);b
         <div class="list-item"><span><b>FASE 10 — Demonstração e acabamento comercial</b><br><span class="muted">Nesta entrega: botão de reiniciar a demonstração, indicador de progresso do roteiro guiado (paradas visitadas) e navegação rápida entre os quatro papéis.</span></span><span class="seal ok">Entregue</span></div>
         <div class="list-item"><span><b>FASE 11 — Homologação e publicação</b><br><span class="muted">Publicado e no ar; homologação contínua a cada nova versão.</span></span><span class="seal wait">Em andamento</span></div>
         <p class="muted" style="margin:12px 0 0">Posicionamento: tudo <b>sob orçamento</b>, com <b>preços acessíveis</b> — personalização por empresa, configuração de jornadas e departamentos, cadastro inicial, treinamento, suporte e manutenção, com <b>suporte mesmo após a entrega do serviço</b>.</p>
-      </div>
-      <div class="card">
-        <h2>🗺️ Evolução da plataforma — auditoria e plano</h2>
-        <p class="muted">Auditoria do que já existia: login por crachá + PIN com hash e sessão por token ✓ · registros do app real protegidos, com acesso só por funções ✓ · offline com fila persistente ✓ · cálculo correto do dia, mas sem virada de dia, feriados, atrasos nem banco de horas ✗ · papéis de gestor e RH só na demonstração · solicitações sem protocolo nem histórico formal ✗. Os itens que faltavam foram construídos <b>dentro da demonstração</b>, que é onde a evolução acontece agora.</p>
+
+        <p class="rep-label">8 · Evolução da plataforma — módulos</p>
         <div class="list-item"><span><b>Módulo 1 — Motor de cálculo centralizado + testes</b></span><span class="seal ok">Entregue</span></div>
         <div class="list-item"><span><b>Módulo 2 — Quatro ambientes (Funcionário, Gestor, RH, Administrador)</b><br><span class="muted">Os quatro papéis funcionam na demonstração com dados fictícios integrados — e é lá que ficam: nenhum deles depende de banco para existir.</span></span><span class="seal ok">Demo entregue</span></div>
         <div class="list-item"><span><b>Módulo 3 — Central de solicitações</b><br><span class="muted">Protocolo, anexo, status, decisão com motivo e histórico — funcionando na demonstração, entre os quatro papéis.</span></span><span class="seal ok">Demo entregue</span></div>
         <div class="list-item"><span><b>Módulo 4 — Banco de horas e relatórios</b><br><span class="muted">Saldo no Dashboard, banco da equipe no painel do gestor e exportações em CSV, PDF e Excel.</span></span><span class="seal ok">Entregue</span></div>
         <div class="list-item"><span><b>Módulo 5 — Evolução no banco (multiempresa, RLS, auditoria em tabela)</b><br><span class="muted"><b>Retirado do plano por decisão da Ana Luiza.</b> Não será feito: sem SQL de evolução, sem mexer no banco e sem FASE 2. A auditoria da evolução vive no histórico local da demonstração.</span></span><span class="seal no">Fora do plano</span></div>
       </div>
-      <div class="card">
-        <h2>🎭 Evolução 100% na demonstração — sem banco de dados</h2>
-        <p class="muted">Este cartão substitui o antigo “SQL de evolução”. Por decisão da Ana Luiza, <b>não existe mais SQL de evolução para copiar nem rodar</b>: os quatro portais (Funcionária, Encarregado, RH, Administradora), a central de solicitações com protocolo, o fechamento mensal com bloqueio e reabertura, os relatórios em PDF/Excel/CSV, as escalas, o calendário coletivo, os dashboards e o banco de horas vivem <b>inteiros dentro da demonstração</b>, integrados entre Mariana, Ricardo, Fernanda, Ana Luiza e as 6 funcionárias fictícias.</p>
-        <div class="list-item"><span><b>Login e banco do app real</b><br><span class="muted">Ficam exatamente como estão — sem apagar, sem trocar e sem acrescentar nada. O SQL das tabelas que já existia, aqui nesta área, continua sendo só o do login atual.</span></span><span class="seal ok">Intocados</span></div>
-        <div class="list-item"><span><b>Demonstração claramente fictícia e local</b><br><span class="muted">Ela não simula conexão com banco: todos os dados são de exemplo, guardados só no aparelho, com a faixa “Demonstração — dados de exemplo” em todas as telas.</span></span><span class="seal ok">Transparente</span></div>
-      </div>
+        </div>
+      </details>
     </div>
 
   </section>
@@ -2222,7 +2308,6 @@ function renderAdminDemo(){
   var cfg=motorDemoCfg();
   var lbl=$("adm-jornada-atual");
   if(lbl) lbl.textContent = cfg.jornadaCustomMin ? ("Jornada personalizada salva nesta demonstração: "+fmtMin(cfg.jornadaCustomMin)+" ("+cfg.jornadaCustomMin+" min).") : "Nenhuma jornada personalizada salva — as padrões são 07h20 (440 min) e 08h24 (504 min).";
-  renderMotorTestes("adm-testes");
   var aud=$("adm-audit");
   if(aud){
     var list=getDemoAudit();
@@ -2284,7 +2369,7 @@ function renderGestora(){
       if(!recsH.length) semRegH.push(f.nome);
       recsH.forEach(function(r){ if(r.tipo==="falta") faltouH.push(f.nome); else if(r.tipo==="atestado") atestH.push(f.nome); });
       team.registros.filter(function(r){ return r.cracha===f.cracha && r.tipo==="trabalho" && String(r.data).indexOf(prefixA)===0; }).forEach(function(r){
-        var c=computeDay(r); if(c && c.extra>=110 && c.extra<120) pertoA.push({ nome:f.nome, data:r.data, extra:c.extra });
+        var c=computeDay(r); if(c && c.extra>=getMetaMin() && c.extra<120) pertoA.push({ nome:f.nome, data:r.data, extra:c.extra });
       });
     });
     function catList(title, items, emptyTxt, chipFn){
@@ -2938,12 +3023,12 @@ function gestExportCSV(){
 /* ---------- Funcionária (demonstração): Fechamento do mês ---------- */
 function monthSummary(prefix){
   var recs=state.records.filter(function(r){ return r.data.indexOf(prefix)===0; });
-  var trab=0, extra=0, cafe=0, dom=0, folga=0, falta=0, atest=0;
+  var trab=0, extra=0, cafe=0, dom=0, folga=0, falta=0, atest=0, extraSem=0, extraCom=0, diasCafeAcima=0;
   recs.forEach(function(r){
     if(r.tipo==="folga") folga++; else if(r.tipo==="falta") falta++; else if(r.tipo==="atestado") atest++;
-    else { trab++; var c=computeDay(r); if(c){ extra+=Math.max(0,c.extra); cafe+=c.coffeeExtra; if(c.isSunday) dom++; } }
+    else { trab++; var c=computeDay(r); if(c){ extra+=Math.max(0,c.extra); cafe+=c.coffeeExtra; if(c.isSunday) dom++; extraCom+=Math.max(0,c.extraComExcedente); extraSem+=Math.max(0,c.extraSemExcedente); if(c.coffeeOver) diasCafeAcima++; } }
   });
-  return { n:recs.length, trab:trab, extra:extra, cafe:cafe, dom:dom, folga:folga, falta:falta, atest:atest };
+  return { n:recs.length, trab:trab, extra:extra, cafe:cafe, dom:dom, folga:folga, falta:falta, atest:atest, extraSem:extraSem, extraCom:extraCom, extraDif:extraCom-extraSem, diasCafeAcima:diasCafeAcima };
 }
 function renderDemoExtras(){
   var on=isDemo();
@@ -3189,14 +3274,14 @@ function lemSimTimes(){
   var l=(aIn && isTimeStr(aIn.value)) ? toMin(aIn.value) : 70;
   if(e===null) return null;
   var j=lemJornada==="08:24" ? 504 : 440;
-  return { a90:e+l+j+90, meta:e+l+j+110, lim:e+l+j+119 };
+  return { a90:e+l+j+90, meta:e+l+j+getMetaMin(), lim:e+l+j+119 };
 }
 function renderLemSimPreview(){
   var box=$("lem-sim-out"); if(!box) return;
   var t=lemSimTimes();
   if(!t){ box.innerHTML='<p class="muted" style="margin:10px 0 0">Preencha a entrada para ver os horários calculados — café de 15 min certinhos, sem desconto extra, e o almoço que você colocar.</p>'; return; }
   box.innerHTML='<div class="list-item"><span>Alerta de 01h30 de extra</span><b>'+toTime(t.a90)+'</b></div>'
-    +'<div class="list-item"><span>Saída da meta (01h50 de extra)</span><b style="color:var(--meta)">'+toTime(t.meta)+'</b></div>'
+    +'<div class="list-item"><span>Saída da meta ('+fmtMin(getMetaMin())+' de extra)</span><b style="color:var(--meta)">'+toTime(t.meta)+'</b></div>'
     +'<div class="list-item"><span>Limite de 01h59 — sair no máximo às</span><b style="color:var(--danger)">'+toTime(t.lim)+'</b></div>';
 }
 function renderLembretes(){
@@ -3256,6 +3341,11 @@ function syncTabsForRole(){
       b.classList.toggle("hidden", !(isDemo() && isDemoRH()));
     } else if(p==="admindemo"){
       b.classList.toggle("hidden", !(isDemo() && isDemoAdmin()));
+    } else if(p==="publicar"){
+      /* UM botão "Admin" por vez, sem duplicar: na demonstração vale o botão
+         da Administradora da demonstração; no app real, só o da administradora
+         de verdade (crachá 141671). Nunca os dois juntos. */
+      b.classList.toggle("hidden", isDemo() || !isAdmin());
     }
   });
 }
@@ -3264,18 +3354,18 @@ function syncTabsForRole(){
    O comentário de cada página lista os cartões na ordem; a posição no mapa é
    a posição do cartão na tela. Nenhum cartão fica fora de uma sub-aba. */
 var SUBNAV = {
-  /* Funcionária — Início (6 cartões):
-     1 Resumo do mês · 2 Fechamento do mês · 3 Lembretes e notificações ·
-     4 Minhas solicitações · 5 Relatórios do mês · 6 Últimos registros */
+  /* Funcionária — Início resumido (4 cartões):
+     1 Resumo do mês (com o botão Registrar ponto de hoje no topo) ·
+     2 Fechamento do mês · 3 Lembretes e notificações · 4 Minhas solicitações.
+     Relatórios do mês ficam no Calendário; a meta fica em Configurações/Admin. */
   "page-inicio": {
     subs:[
       { id:"resumo", label:"🏠 Resumo" },
       { id:"fechamento", label:"📋 Fechamento" },
       { id:"lembretes", label:"🔔 Lembretes" },
-      { id:"solicitacoes", label:"📨 Solicitações" },
-      { id:"relatorios", label:"📈 Relatórios" }
+      { id:"solicitacoes", label:"📨 Solicitações" }
     ],
-    map:["resumo","fechamento","lembretes","solicitacoes","relatorios","resumo"]
+    map:["resumo","fechamento","lembretes","solicitacoes"]
   },
   /* Encarregado/Gestor (14 cartões):
      1 Equipe — visão do encarregado · 2 Alertas da equipe · 3 Horas extras da
@@ -3311,15 +3401,15 @@ var SUBNAV = {
   /* Administradora (8 cartões):
      1 Administração — Ana Luiza · 2 Empresa e departamentos · 3 Usuários e
      permissões · 4 Jornadas e parâmetros · 5 Central de Solicitações ·
-     6 Motor de cálculo — testes · 7 Auditoria da demonstração ·
-     8 Segurança e integrações */
+     6 Link para a Admin real (testes ficam só lá) · 7 Auditoria da
+     demonstração · 8 Segurança e integrações */
   "page-admindemo": {
     subs:[
       { id:"geral", label:"🏠 Visão geral" },
       { id:"empresa", label:"🏢 Empresa" },
       { id:"jornadas", label:"⏱️ Jornadas" },
       { id:"solicitacoes", label:"📨 Solicitações" },
-      { id:"sistema", label:"🧪 Testes e auditoria" }
+      { id:"sistema", label:"🕘 Auditoria" }
     ],
     map:["geral","empresa","empresa","jornadas","solicitacoes","sistema","sistema","sistema"]
   }
@@ -3447,7 +3537,7 @@ function updateDemoRoleUI(){
   if(pill) pill.textContent = admin ? "🎭 Demonstração — Administradora" : rh ? "🎭 Demonstração — RH" : gestora ? "🎭 Demonstração — Encarregado" : "🎭 Demonstração — Funcionária";
   var txt=$("demo-banner-text");
   if(txt) txt.innerHTML = admin
-    ? 'Você está como <b>administradora</b> da <b>empresa fictícia</b>, com dados de exemplo guardados <b>só neste aparelho</b>: empresa e departamentos, usuários e permissões, jornadas (inclusive personalizada), central de solicitações, testes do motor de cálculo e auditoria. <b>Nada é salvo no banco</b> e nada altera dados reais. Troque de papel quando quiser:'
+    ? 'Você está como <b>administradora</b> da <b>empresa fictícia</b>, com dados de exemplo guardados <b>só neste aparelho</b>: empresa e departamentos, usuários e permissões, jornadas (inclusive personalizada), central de solicitações e auditoria. <b>Nada é salvo no banco</b> e nada altera dados reais. Troque de papel quando quiser:'
     : rh
     ? 'Você está como <b>RH</b> de uma <b>empresa fictícia</b>, com dados de exemplo guardados <b>só neste aparelho</b>: atestados para analisar, aprovações, equipe e fechamento para a folha. <b>Nada é salvo no banco</b> e nada altera dados reais. Troque de papel quando quiser:'
     : gestora
@@ -3633,6 +3723,29 @@ function demoTour(dest){
    desenrolada ponto a ponto (um horário menor que o anterior é do dia
    seguinte, +1440). computeDay continua existindo como atalho para o
    motor, para não quebrar nenhuma tela que já funcionava. */
+/* Meta de horas extras DEFINIDA PELA PESSOA (não é mais fixa em 01h50):
+   fica guardada neste aparelho, por crachá quando há sessão, e a
+   calculadora de jornada, os alertas, as carinhas e os lembretes usam
+   getMetaMin() em vez do número fixo. Sem meta salva, vale 01h50. */
+var META_KEY = "ponto_meta_v1";
+function getMetaMin(){
+  try{
+    var k = META_KEY + "_" + (state && state.user && state.user.cracha ? state.user.cracha : "geral");
+    var v = localStorage.getItem(k);
+    if(v==null) v = localStorage.getItem(META_KEY);
+    var n = parseInt(v, 10);
+    if(!isNaN(n) && n>0 && n<600) return n;
+  }catch(e){}
+  return 110;
+}
+function setMetaMin(mins){
+  try{
+    var k = META_KEY + "_" + (state && state.user && state.user.cracha ? state.user.cracha : "geral");
+    localStorage.setItem(k, String(mins));
+    localStorage.setItem(META_KEY, String(mins));
+  }catch(e){}
+  MOTOR_CFG.meta = mins;
+}
 var MOTOR_CFG = {
   cafeIncluido: 15,
   meta: 110,
@@ -3668,8 +3781,18 @@ var Motor = {
     var effective = presence - lunch - coffeeExtra;
     var target = this.jornadaMin(rec, opts);
     var extra = effective - target;
+    /* Regra do café nos DOIS jeitos, sem mudar a conta que já existia:
+       extraComExcedente = a conta de sempre (só o que passa de 15 min
+       desconta; os primeiros 15 min contam como trabalho).
+       extraSemExcedente = o jeito da empresa: se o café passar de 15 min,
+       os 15 min inteiros daquele dia são descontados também.
+       Ex.: café de 22 min → com excedente desconta só 7 min;
+       sem excedente desconta 7 + 15 = 22 min. */
+    var coffeeOver = coffee > this.cfg.cafeIncluido;
+    var extraComExcedente = extra;
+    var extraSemExcedente = extra - (coffeeOver ? this.cfg.cafeIncluido : 0);
     var atraso = raw[0]<720 ? Math.max(0, raw[0] - (this.cfg.entradaEsperada + this.cfg.toleranciaAtraso)) : 0;
-    return { presence:presence, coffee:coffee, coffeeExtra:coffeeExtra, lunch:lunch, effective:effective, trabalhado:effective, extra:extra, saldo:extra, jornadaMin:target, isSunday:isSun, isHoliday:this.ehFeriado(rec.data), overnight:virada, atraso:atraso };
+    return { presence:presence, coffee:coffee, coffeeExtra:coffeeExtra, coffeeOver:coffeeOver, lunch:lunch, effective:effective, trabalhado:effective, extra:extra, extraComExcedente:extraComExcedente, extraSemExcedente:extraSemExcedente, saldo:extra, jornadaMin:target, isSunday:isSun, isHoliday:this.ehFeriado(rec.data), overnight:virada, atraso:atraso };
   },
   saldoDia: function(rec, opts){
     if(!rec) return 0;
@@ -3708,7 +3831,7 @@ var Motor = {
     chk("Atraso: entrada 07:24 com tolerância de 10 min = 14 min", Motor.calcular({ tipo:"trabalho", jornada:"07:20", data:"2026-12-05", pontos:["07:24","10:00","10:15","12:00","13:10","17:20"] }).atraso, 14);
     chk("Banco de horas: +01h50 de extra − falta de 07h20 = −05h30", Motor.bancoDeHoras([recBase, { tipo:"falta", jornada:"07:20", pontos:[] }, { tipo:"folga", jornada:"07:20", pontos:[] }]).saldo, -330);
     chk("Sair cedo gera saldo negativo (compensação): −00h10", Motor.calcular({ tipo:"trabalho", jornada:"07:20", data:"2026-12-05", pontos:["07:00","09:30","09:45","11:30","12:40","15:20"] }).extra, -10);
-    chk("Carinhas: 01h59 é perigo (nível 3) e 02h00 estoura (nível 4)", faceLevel(119)+"/"+faceLevel(120), "3/4");
+    chk("Carinhas: 02h00 estoura (nível 4)", String(faceLevel(120)), "4");
     return R;
   }
 };
@@ -3723,7 +3846,8 @@ function renderMotorTestes(elId){
 }
 function faceLevel(extra){
   if(extra===null) return -1;
-  if(extra<60) return 0; if(extra<110) return 1; if(extra===110) return 2; if(extra<120) return 3; return 4;
+  var meta=getMetaMin();
+  if(extra<60) return 0; if(extra<meta) return 1; if(extra===meta) return 2; if(extra<120) return 3; return 4;
 }
 function faceSVG(mood){
   var mouth = mood===0?'<path d="M10 15q4 3 8 0" stroke="#0f1c33" stroke-width="2" fill="none" stroke-linecap="round"/>'
@@ -3737,7 +3861,7 @@ function faceSVG(mood){
 var FACES=[
   {label:"De boa", color:"#22c55e", meme:"Tudo sob controle 😌", sub:"Segue o baile, sem pressa."},
   {label:"Atenção", color:"#eab308", meme:"Tá subindo, hein 👀", sub:"De olho no relógio a partir de agora."},
-  {label:"Meta!", color:"#7c3aed", meme:"META BATIDA! 🎉", sub:"01h50 de extra garantidas. Só não estoura!"},
+  {label:"Meta!", color:"#7c3aed", meme:"META BATIDA! 🎉", sub:"Meta de extra garantida. Só não estoura!"},
   {label:"Perigo", color:"#f97316", meme:"Tá QUASE estourando 😱", sub:"Faltam poucos minutos para o limite de 01h59!"},
   {label:"Estourou", color:"#dc2626", meme:"ESTOUROU! 🚨", sub:"Passou de 02h00 de extra. Registra e conversa com a chefia."}
 ];
@@ -3751,9 +3875,10 @@ function facesHTML(extra){
   var h=facesStripHTML(extra);
   var lvl=faceLevel(extra);
   if(lvl>=0){ var f=FACES[lvl];
+    var fsub = lvl===2 ? fmtMin(getMetaMin())+" de extra garantidas. Só não estoura!" : f.sub;
     var stats='<div class="meme-stat"><span>Extra atual</span><b>'+fmtMinPlus(extra)+'</b></div>';
-    if(extra>=110){ var falta=119-extra; stats+='<div class="meme-stat"><span>Falta p/ estourar</span><b>'+(falta>0?falta+' min':'Já estourou')+'</b></div>'; }
-    h+='<div class="meme" style="background:'+f.color+'"><div class="meme-title">'+f.meme+'</div><div class="meme-sub">'+f.sub+'</div><div class="meme-stats">'+stats+'</div></div>'; }
+    if(extra>=getMetaMin()){ var falta=119-extra; stats+='<div class="meme-stat"><span>Falta p/ estourar</span><b>'+(falta>0?falta+' min':'Já estourou')+'</b></div>'; }
+    h+='<div class="meme" style="background:'+f.color+'"><div class="meme-title">'+f.meme+'</div><div class="meme-sub">'+fsub+'</div><div class="meme-stats">'+stats+'</div></div>'; }
   return h;
 }
 
@@ -3827,13 +3952,17 @@ async function loadRecords(){
 /* ---------- Offline DE VERDADE: fila persistente neste aparelho ---------- */
 /* Sem internet, o app continua abrindo e registrando normalmente. O que a
    pessoa salvar entra numa fila guardada no IndexedDB DESTE aparelho
-   (com cópia de segurança em localStorage): sobrevive a fechar o app,
+   (também guardada em localStorage): sobrevive a fechar o app,
    desligar o celular e reabrir depois. Quando a internet volta — ao abrir
    o app, no evento "online" ou ao voltar para a tela — a fila é enviada
    sozinha, em ordem, e some item a item. Os registros do servidor também
    ficam em cache local, para calendário e dashboard abrirem offline. */
 var pendingItems=[];
 var syncing=false, flushing=false;
+/* A barra de texto do status de sincronização NUNCA aparece sozinha na
+   tela: ela só abre quando a pessoa toca no ícone ao lado da saudação
+   (syncBarOpen=true) e fecha no toque seguinte. */
+var syncBarOpen=false;
 function netErr(err){ return !navigator.onLine || (!!err && /failed to fetch|networkerror|network request failed|load failed/i.test(err.message||"")); }
 
 /* --- IndexedDB: banco "ponto-offline-v1", lojas "queue" e "cache" --- */
@@ -3947,14 +4076,22 @@ async function enqueueDelete(cracha, data){
 /* Indicador permanente de sincronização: reflete navigator.onLine + a fila
    real guardada no aparelho — nunca um texto fixo decorativo. */
 function updateOfflineBar(){
-  var bar=$("offline-bar"); if(!bar || !state.user) return;
-  if(isDemo()){ bar.classList.add("hidden"); return; }
+  var bar=$("offline-bar"); var btn=$("sync-status-btn"); if(!state.user) return;
+  if(isDemo()){ if(bar) bar.classList.add("hidden"); if(btn){ btn.classList.add("hidden"); } return; }
+  if(btn) btn.classList.remove("hidden");
   var n=pendingCount(), off=!navigator.onLine;
-  bar.classList.remove("hidden");
-  if(syncing){ bar.className="alert info"; bar.id="offline-bar"; bar.innerHTML="⏳ <b>Enviando pontos guardados…</b> "+n+" registro(s) na fila deste aparelho."; return; }
-  if(off){ bar.className="alert warn"; bar.id="offline-bar"; bar.innerHTML="📴 <b>Você está sem internet</b> — os pontos ficam guardados neste aparelho e serão enviados sozinhos quando a internet voltar."+(n?" <b>"+n+" registro(s) aguardando envio.</b>":""); return; }
-  if(n){ bar.className="alert info"; bar.id="offline-bar"; bar.innerHTML="⏳ <b>"+n+" registro(s) aguardando envio</b> — guardados neste aparelho, serão enviados sozinhos."; return; }
-  bar.className="alert ok"; bar.id="offline-bar"; bar.innerHTML="✓ <b>Tudo sincronizado</b> — seus pontos estão salvos.";
+  var key, cls, label, html;
+  if(syncing){ key="syncing"; cls="info"; label="Sincronizando — toque para ver o status completo"; html="⏳ <b>Sincronizando…</b> Enviando pontos guardados — "+n+" registro(s) na fila deste aparelho."; }
+  else if(off){ key="off"; cls="warn"; label="Não sincronizado — toque para ver o status completo"; html="🔴 <b>Não sincronizado</b> — você está sem internet. Os pontos ficam guardados neste aparelho e serão enviados sozinhos quando a internet voltar."+(n?" <b>"+n+" registro(s) aguardando envio.</b>":""); }
+  else if(n){ key="syncing"; cls="info"; label="Sincronizando — toque para ver o status completo"; html="🟡 <b>Sincronizando</b> — <b>"+n+" registro(s) aguardando envio</b>, guardados neste aparelho. Serão enviados sozinhos."; }
+  else { key="ok"; cls="ok"; label="Tudo sincronizado — toque para ver o status completo"; html="✓ <b>Tudo sincronizado</b> — seus pontos estão salvos."; }
+  if(btn){ btn.className="sync-btn is-"+key; btn.title=label; btn.setAttribute("aria-label",label); }
+  if(bar){
+    bar.innerHTML=html;
+    bar.className="alert "+cls+(syncBarOpen?"":" hidden");
+    bar.id="offline-bar";
+    if(btn) btn.setAttribute("aria-expanded", syncBarOpen?"true":"false");
+  }
 }
 async function flushQueue(){
   if(flushing) return;
@@ -4079,11 +4216,6 @@ function openSetup(){
   var pre=$("sql-view-login"); if(pre) pre.textContent=SQL;
   var gate=$("setup-gate"); if(gate) gate.classList.add("hidden");
   setTimeout(function(){ box.scrollIntoView({behavior:"smooth",block:"start"}); },60);
-}
-function copySQLLogin(){
-  var done=function(){ msg($("copy-msg-login"),"SQL copiado! Cole no SQL Editor do Supabase e toque em Run.","ok"); };
-  var fallback=function(){ var ta=document.createElement("textarea"); ta.value=SQL; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); done();}catch(e){ msg($("copy-msg-login"),"Não deu para copiar automaticamente — abra “Ver o SQL” acima e copie manualmente.","err"); } ta.remove(); };
-  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(SQL).then(done,fallback); } else fallback();
 }
 async function setupRetest(){
   $("btn-setup-retest").textContent="Testando…"; $("btn-setup-retest").disabled=true;
@@ -4279,6 +4411,7 @@ function clearDeviceSession(){ /* Apaga SÓ a sessão: a fila offline e o cache 
 function readDeviceSession(){ var c=null, t=null; try{ c=localStorage.getItem("ponto_cracha"); t=localStorage.getItem("ponto_token"); }catch(e){} if(!c){ try{ c=sessionStorage.getItem("ponto_cracha"); t=sessionStorage.getItem("ponto_token"); }catch(e){} } if(!c) return null; return { cracha:String(c).replace(/\D/g,"").trim(), token:t?String(t):null }; }
 function enterApp(user){
   state.user=user; pendingUser=null;
+  syncBarOpen=false; /* a barra de status entra sempre fechada: só o ícone aparece */
   if(user.token) state.token=user.token;
   var demo=isDemo();
   /* Demonstração NÃO salva sessão: nada de ponto_cracha/ponto_token/ponto_nome
@@ -4305,8 +4438,6 @@ function enterApp(user){
   $("avatar-initials").textContent = (user.nome||"A").trim().charAt(0).toUpperCase();
   var dBanner=$("demo-banner"); if(dBanner) dBanner.classList.toggle("hidden", !demo);
   var dChip=$("demo-chip"); if(dChip) dChip.classList.toggle("hidden", !demo);
-  var pChip=$("protected-chip"); if(pChip) pChip.classList.toggle("hidden", demo);
-  var dNote=$("demo-backup-note"); if(dNote) dNote.classList.toggle("hidden", !demo);
   var logoutBtn=$("btn-logout"); if(logoutBtn) logoutBtn.textContent = demo ? "Sair da demonstração" : "Sair";
   if(demo) updateDemoRoleUI();
   $("reg-date").value = todayISO(); $("outro-date").value = todayISO();
@@ -4348,14 +4479,39 @@ async function refreshAll(){ await loadRecords(); renderDashboard(); renderCalen
    no Dashboard (mês atual) e no resumo do mês exibido no Calendário
    (qualquer mês, passado ou atual). */
 function computeMonthStats(monthRecs){
-  var trab=0, extra=0, cafe=0, dom=0, folga=0, falta=0, atest=0;
+  var trab=0, extra=0, cafe=0, dom=0, folga=0, falta=0, atest=0, extraSem=0, extraCom=0, diasCafeAcima=0;
   monthRecs.forEach(function(r){
     if(r.tipo==="folga") folga++; else if(r.tipo==="falta") falta++; else if(r.tipo==="atestado") atest++;
-    else { trab++; var c=computeDay(r); if(c){ extra+=Math.max(0,c.extra); cafe+=c.coffeeExtra; if(c.isSunday) dom++; } }
+    else { trab++; var c=computeDay(r); if(c){ extra+=Math.max(0,c.extra); cafe+=c.coffeeExtra; if(c.isSunday) dom++; extraCom+=Math.max(0,c.extraComExcedente); extraSem+=Math.max(0,c.extraSemExcedente); if(c.coffeeOver) diasCafeAcima++; } }
   });
-  return { trab:trab, extra:extra, cafe:cafe, dom:dom, folga:folga, falta:falta, atest:atest, banco:Motor.bancoDeHoras(monthRecs).saldo };
+  return { trab:trab, extra:extra, cafe:cafe, dom:dom, folga:folga, falta:falta, atest:atest, extraSem:extraSem, extraCom:extraCom, extraDif:extraCom-extraSem, diasCafeAcima:diasCafeAcima, banco:Motor.bancoDeHoras(monthRecs).saldo };
+}
+function cafeRegraTexto(s){
+  return "Regra do café: até 15 min conta como trabalho. Passou de 15 min, a empresa desconta os 15 min inteiros daquele dia. Neste mês, "+s.diasCafeAcima+" dia(s) tiveram café acima de 15 min — "+s.diasCafeAcima+" × 15 min = "+fmtMin(s.extraDif)+" descontados no total sem excedente.";
+}
+function refreshMetaUI(){
+  var m=getMetaMin();
+  try{ MOTOR_CFG.meta=m; }catch(e){}
+  var inp=$("cfg-meta");
+  if(inp && document.activeElement!==inp) inp.value=toTime(m);
+  var atual=$("cfg-meta-atual");
+  if(atual) atual.textContent="Sua meta atual: "+fmtMin(m)+" de horas extras por dia. O limite continua 01h59.";
+  var adm=$("adm-meta-val"); if(adm) adm.textContent=fmtMin(m);
+  var bl=$("btn-lem-alertas"); if(bl) bl.textContent="Agendar alertas 01h30 · "+fmtMin(m)+" · 01h59";
+}
+function saveMetaFromConfig(){
+  var inp=$("cfg-meta"); if(!inp) return;
+  if(!isTimeStr(inp.value)){ msg($("cfg-meta-msg"),"Digite a meta no formato HH:MM — por exemplo, 01:30 para 1h30 de extra por dia.","err"); return; }
+  var mins=toMin(inp.value);
+  if(mins<=0 || mins>=600){ msg($("cfg-meta-msg"),"Escolha uma meta entre 00:01 e 09:59.","err"); return; }
+  setMetaMin(mins);
+  refreshMetaUI();
+  msg($("cfg-meta-msg"),"Meta salva ✓ Sua meta agora é "+fmtMin(mins)+" de horas extras por dia — a calculadora de jornada já está usando ela.","ok");
+  try{ renderSim(); }catch(e){}
+  try{ liveCalc(); }catch(e){}
 }
 function renderDashboard(){
+  refreshMetaUI();
   renderDemoExtras();
   var now=new Date(), y=now.getFullYear(), m=now.getMonth();
   var prefix=y+"-"+pad(m+1);
@@ -4365,16 +4521,14 @@ function renderDashboard(){
   $("dash-title").textContent="Resumo de "+MONTH_NAMES[m];
   $("dash-sub").textContent=monthRecs.length+" dia(s) registrado(s) neste mês · cor do mês: "+MONTH_NAMES[m];
   $("st-trab").textContent=s.trab;
-  $("st-extra").textContent=fmtMin(s.extra); $("st-cafe").textContent=fmtMin(s.cafe);
+  $("st-cafe").textContent=fmtMin(s.cafe);
+  var dSem=$("st-extra-sem"), dCom=$("st-extra-com"), dDif=$("st-extra-dif"), dRegra=$("st-cafe-regra"), dDias=$("st-dias-cafe");
+  if(dSem) dSem.textContent=fmtMin(s.extraSem);
+  if(dCom) dCom.textContent=fmtMin(s.extraCom);
+  if(dDif) dDif.textContent=fmtMin(s.extraDif);
+  if(dDias) dDias.textContent=s.diasCafeAcima;
+  if(dRegra) dRegra.textContent=cafeRegraTexto(s);
   $("st-dom").textContent=s.dom; $("st-folga").textContent=s.folga; $("st-falta").textContent=s.falta; $("st-atest").textContent=s.atest;
-  var bancoEl=$("st-banco"); if(bancoEl) bancoEl.textContent=fmtMinPlus(s.banco);
-  var list=$("recent-list");
-  if(!state.records.length){ list.innerHTML='<p class="muted">Nenhum registro ainda. Toque em “Registrar ponto de hoje”.</p>'; return; }
-  list.innerHTML = state.records.slice(0,5).map(function(r){
-    var c=computeDay(r); var d=r.data.split("-");
-    var right = r.tipo==="trabalho" ? (c?("Extra "+fmtMinPlus(c.extra)):"") : esc(tipoLabel(r.tipo));
-    return '<div class="list-item"><span><b>'+d[2]+"/"+d[1]+'</b> <span class="muted">'+(r.tipo==="trabalho"?("jornada "+esc(r.jornada)):esc(tipoLabel(r.tipo)))+'</span>'+(r._pending?'<span class="pend-tag">aguardando envio</span>':"")+'</span><span class="chip" style="background:'+MONTH_COLORS[parseInt(d[1],10)-1]+'">'+right+'</span></div>';
-  }).join("");
 }
 
 /* ---------- Registrar ---------- */
@@ -4408,9 +4562,23 @@ function syncTimeStates(){
     }
   });
 }
+/* Aviso do café no Registrar: assim que a ida e a volta do café estão
+   preenchidas, mostra na hora se o café passou de 15 min — antes mesmo de
+   completar os outros horários do dia. */
+function renderRegCafeAlert(pts){
+  var box=$("reg-cafe-alert"); if(!box) return;
+  if(!pts || !isTimeStr(pts[1]||"") || !isTimeStr(pts[2]||"")){ box.innerHTML=""; return; }
+  var coffee=toMin(pts[2])-toMin(pts[1]); if(coffee<0) coffee+=1440;
+  if(coffee>15){
+    box.innerHTML='<div class="alert warn" style="margin:12px 0 0">☕ <b>Café extrapolado: '+(coffee-15)+' min a mais</b> — café de '+fmtMin(coffee)+' no total. <b>Os 15 min serão descontados desse dia</b> (regra da empresa: passou de 15 min, desconta os 15 min inteiros).</div>';
+  } else {
+    box.innerHTML='<div class="alert ok" style="margin:12px 0 0">☕ Café de '+fmtMin(coffee)+' — dentro dos 15 min, conta como trabalho. ✓</div>';
+  }
+}
 function liveCalc(){
   syncTimeStates();
   var pts=getPoints();
+  renderRegCafeAlert(pts);
   var filled=pts.filter(Boolean).length;
   var facesBox=$("live-faces"), resBox=$("live-result");
   var valEl=$("live-extra-value"), msgEl=$("live-extra-msg"), alertEl=$("live-alert");
@@ -4435,7 +4603,7 @@ function liveCalc(){
       : (c.extra===0 ? "Jornada completa — sem horas extras hoje." : "Jornada ainda não atingida — faltam "+fmtMin(-c.extra)+" para completar.");
   }
   if(alertEl){
-    if(c.extra>110 && c.extra<120){
+    if(c.extra>getMetaMin() && c.extra<120){
       alertEl.innerHTML='<div class="alert warn">⚠️ <b>Você está quase estourando!</b><br>Extra atual: <b>'+fmtMinPlus(c.extra)+'</b>. Faltam <b>'+(119-c.extra)+' minutos</b> para atingir o limite de 01h59.</div>';
     } else if(c.extra>=120){
       alertEl.innerHTML='<div class="alert err">🚨 <b>Estourou!</b><br>Extra atual: <b>'+fmtMinPlus(c.extra)+'</b> — passou <b>'+fmtMin(c.extra-119)+'</b> do limite de 01h59.</div>';
@@ -4595,7 +4763,8 @@ function renderSim(){
   facesBox.innerHTML=facesHTML(c.extra);
   var target=state.calcJornada==="08:24"?504:440;
   var entry=toMin(pts[0]);
-  var exitMeta=entry+c.lunch+c.coffeeExtra+target+110;
+  var metaMin=getMetaMin();
+  var exitMeta=entry+c.lunch+c.coffeeExtra+target+metaMin;
   var exitLimit=entry+c.lunch+c.coffeeExtra+target+119;
   var headline = c.extra>=0
     ? 'Saindo às <b>'+pts[5]+'</b>, você vai fazer <b>'+fmtMin(c.extra)+'</b> de horas extras.'
@@ -4605,13 +4774,13 @@ function renderSim(){
     +'<div class="list-item"><span>Horas trabalhadas (com os descontos)</span><b>'+fmtMin(c.effective)+'</b></div>'
     +'<div class="list-item"><span>Café total'+(c.coffeeExtra>0?' (a mais: '+fmtMin(c.coffeeExtra)+')':'')+'</span><b>'+fmtMin(c.coffee)+'</b></div>'
     +'<div class="list-item"><span>Almoço</span><b>'+fmtMin(c.lunch)+'</b></div>'
-    +'<div class="list-item"><span>Para bater a meta de 01h50, saia às</span><b style="color:var(--meta)">'+toTime(exitMeta)+'</b></div>'
+    +'<div class="list-item"><span>Para bater a sua meta de '+fmtMin(metaMin)+', saia às</span><b style="color:var(--meta)">'+toTime(exitMeta)+'</b></div>'
     +'<div class="list-item"><span>Limite de 01h59 — saia no máximo às</span><b style="color:var(--danger)">'+toTime(exitLimit)+'</b></div>'
     +'<div class="row" style="margin-top:14px"><button type="button" class="btn secondary" id="btn-alarm-meta">🔔 Ativar alarme para '+toTime(exitMeta)+'</button><button type="button" class="btn secondary" id="btn-alarm-limit">🔔 Ativar alarme para '+toTime(exitLimit)+'</button></div>'
     +'<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13.5px">Ative o alarme da saída que você quer: no horário, o app apita, vibra, mostra o aviso e manda notificação (se você permitir). O alarme toca com o app aberto neste aparelho — aplicativo fechado não recebe alarme neste tipo de app.</p>'
     +'<div id="alarm-status-sim"></div></div>';
   var bm=$("btn-alarm-meta"), bl=$("btn-alarm-limit");
-  if(bm) bm.addEventListener("click",function(){ setAlarm(exitMeta,"Hora de sair — meta de 01h50 de extra batida"); renderSim(); });
+  if(bm) bm.addEventListener("click",function(){ setAlarm(exitMeta,"Hora de sair — sua meta de "+fmtMin(metaMin)+" de extra batida"); renderSim(); });
   if(bl) bl.addEventListener("click",function(){ setAlarm(exitLimit,"Hora de sair — limite de 01h59, não passa daí!"); renderSim(); });
   renderAlarmStatus($("alarm-status-sim"));
 }
@@ -4635,7 +4804,7 @@ function renderCalendar(){
   for(var i=0;i<startDay;i++) h+="<div></div>";
   for(var d=1;d<=days;d++){
     var iso=prefix+"-"+pad(d), rec=byDate[iso];
-    var style="", title="";
+    var style="", title="", cafeOver=false, cafeBadge="";
     if(rec&&TIPO_STYLE[rec.tipo]){
       var ts=TIPO_STYLE[rec.tipo];
       // Trabalho usa a cor do mês; folga, falta e atestado têm cor própria e fixa,
@@ -4644,17 +4813,26 @@ function renderCalendar(){
       style="background:"+bg+";color:#fff;border-color:transparent";
       title=ts.label;
       if(rec._pending){ style+=";box-shadow:inset 0 0 0 2px #f59e0b"; title+=" · aguardando envio"; }
+      if(rec.tipo==="trabalho"){
+        var cc=computeDay(rec);
+        if(cc&&cc.coffeeOver){ cafeOver=true; cafeBadge='<span class="cafe-badge" aria-hidden="true">café +</span>'; title+=" · Café extrapolado — os 15 min serão descontados deste dia"; }
+      }
     }
-    h+='<button data-date="'+iso+'" style="'+style+'"'+(title?' title="'+title+'" aria-label="'+d+" — "+title+'"':"")+'>'+d+'</button>';
+    var aria = title ? d+" — "+title : String(d);
+    h+='<button data-date="'+iso+'"'+(cafeOver?' class="has-cafe-over"':"")+' style="'+style+'"'+(title?' title="'+aria+'"':"")+' aria-label="'+aria+'"><span class="cal-num">'+d+'</span>'+cafeBadge+'</button>';
   }
   $("cal-grid").innerHTML=h;
   $("cal-grid").querySelectorAll("button[data-date]").forEach(function(b){
     b.addEventListener("click",function(){ calDayClick(b.getAttribute("data-date")); });
   });
-  /* Resumo do mês exibido: os mesmos totais do Dashboard (dias trabalhados,
-     horas extras, café a mais, domingos, folgas, faltas, atestados e banco de horas),
-     calculados dos registros salvos DESTE mês — vale para qualquer mês
-     que a pessoa abrir no calendário, passado ou atual. */
+  /* Resumo do mês exibido: exatamente a mesma organização do Dashboard do
+     Início — os 6 cards principais em destaque (dias trabalhados, café a mais,
+     extras sem e com excedente, dias que extrapolou o café e diferença do café)
+     e, menores em "Outros do mês", domingos, folgas, faltas e atestados.
+     Sem os cartões repetidos "Horas extras no mês" e "Banco de horas", que
+     mostravam o mesmo número do total com excedente. Calculado dos registros
+     salvos DESTE mês — vale para qualquer mês que a pessoa abrir no
+     calendário, passado ou atual. */
   var monthRecs=state.records.filter(function(r){ return r.data.indexOf(prefix)===0; });
   var ms=computeMonthStats(monthRecs);
   $("cal-sum-title").textContent="Resumo de "+MONTH_NAMES[m]+" de "+y;
@@ -4662,9 +4840,14 @@ function renderCalendar(){
     ? monthRecs.length+" dia(s) registrado(s) neste mês"
     : "Nenhum registro salvo neste mês ainda.";
   $("cal-st-trab").textContent=ms.trab;
-  $("cal-st-extra").textContent=fmtMin(ms.extra); $("cal-st-cafe").textContent=fmtMin(ms.cafe);
+  $("cal-st-cafe").textContent=fmtMin(ms.cafe);
+  var cSem=$("cal-st-extra-sem"), cCom=$("cal-st-extra-com"), cDif=$("cal-st-extra-dif"), cRegra=$("cal-cafe-regra"), cDias=$("cal-st-dias-cafe");
+  if(cSem) cSem.textContent=fmtMin(ms.extraSem);
+  if(cCom) cCom.textContent=fmtMin(ms.extraCom);
+  if(cDif) cDif.textContent=fmtMin(ms.extraDif);
+  if(cDias) cDias.textContent=ms.diasCafeAcima;
+  if(cRegra) cRegra.textContent=cafeRegraTexto(ms);
   $("cal-st-dom").textContent=ms.dom; $("cal-st-folga").textContent=ms.folga; $("cal-st-falta").textContent=ms.falta; $("cal-st-atest").textContent=ms.atest;
-  var calBancoEl=$("cal-st-banco"); if(calBancoEl) calBancoEl.textContent=fmtMinPlus(ms.banco);
 }
 function setTipoSeg(t){
   state.tipo=t;
@@ -4775,9 +4958,12 @@ function calDayClick(iso){
     var c=computeDay(rec);
     var labels=(rec.pontos&&rec.pontos.length===4)?POINT_LABELS_4:POINT_LABELS_6;
     var timesHTML=(rec.pontos||[]).map(function(v,i){ return '<div class="day-time"><small>'+esc(labels[i]||("Ponto "+(i+1)))+'</small><b>'+esc(v)+'</b></div>'; }).join("");
-    var metricsHTML = c ? '<div class="day-section"><div class="day-section-title">Resumo do dia</div><div class="day-metrics">'
+    var cafeAlertHTML = (c&&c.coffeeOver) ? '<div class="alert warn cafe-desconto-alert" role="note">☕ <b>Café extrapolado — os 15 min serão descontados deste dia.</b> Café de '+fmtMin(c.coffee)+', ou seja, '+fmtMin(c.coffeeExtra)+' além dos 15 min. É por isso que o total sem excedente é menor neste dia.</div>' : '';
+    var metricsHTML = c ? '<div class="day-section"><div class="day-section-title">Resumo do dia</div>'+cafeAlertHTML+'<div class="day-metrics">'
       +'<div class="day-metric"><span>Total trabalhado (efetivo)</span><b>'+fmtMin(c.effective)+'</b></div>'
       +'<div class="day-metric"><span>Horas extras</span><b>'+fmtMinPlus(c.extra)+'</b></div>'
+      +'<div class="day-metric"><span>Horas extras sem excedente de café</span><b>'+fmtMinPlus(c.extraSemExcedente)+'</b></div>'
+      +'<div class="day-metric"><span>Horas extras com excedente de café</span><b>'+fmtMinPlus(c.extraComExcedente)+'</b></div>'
       +'<div class="day-metric"><span>Café</span><b>'+fmtMin(c.coffee)+'</b></div>'
       +'<div class="day-metric"><span>Café a mais (além de 15 min)</span><b>'+fmtMin(c.coffeeExtra)+'</b></div>'
       +(c.isSunday?'':'<div class="day-metric"><span>Almoço</span><b>'+fmtMin(c.lunch)+'</b></div>')
@@ -4869,7 +5055,7 @@ function calDayClick(iso){
   $("opt-folga").addEventListener("click",function(){ calQuickSave(iso,"folga"); });
   det.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-/* ---------- Backup ---------- */
+/* ---------- Downloads (relatórios e arquivos do projeto) ---------- */
 function download(name, content, type){
   var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
   var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
@@ -4881,29 +5067,6 @@ function downloadAsset(path, name){
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
   }).catch(function(){});
 }
-async function exportBackup(){
-  await loadRecords();
-  var data={app:"app-de-ponto-anzuly",versao:1,exportado_em:new Date().toISOString(),usuario:{nome:state.user.nome,cracha:state.user.cracha},registros:state.records};
-  download("meus-pontos-"+state.user.cracha+".json", JSON.stringify(data,null,2), "application/json");
-  msg($("backup-msg"),"Cópia baixada: "+state.records.length+" registro(s).","ok");
-}
-async function importBackup(file){
-  if(isDemo()){ msg($("backup-msg"),"Na demonstração a restauração fica desativada: os dados aqui são só exemplos neste aparelho e nada é enviado para o Supabase.","info"); var fi=$("import-file"); if(fi) fi.value=""; return; }
-  try{
-    var text=await file.text(); var data=JSON.parse(text);
-    if(!data||!Array.isArray(data.registros)) throw new Error("formato");
-    if(String(data.usuario&&data.usuario.cracha)!==String(state.user.cracha)){ msg($("backup-msg"),"Esse arquivo é de outro crachá ("+(data.usuario&&data.usuario.cracha)+"). Nada foi alterado.","err"); return; }
-    var rows=data.registros.filter(function(r){ return r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.data)) && TIPOS_OK.indexOf(r.tipo)>=0; }).map(function(r){ return {data:String(r.data),tipo:r.tipo,jornada:(r.jornada==="08:24"?"08:24":(r.jornada==="07:20"?"07:20":null)),pontos:Array.isArray(r.pontos)?r.pontos.filter(function(p){ return typeof p==="string" && /^\d{2}:\d{2}$/.test(p); }):[]}; });
-    if(!rows.length){ msg($("backup-msg"),"O arquivo não tem registros válidos.","err"); return; }
-    for(var i=0;i<rows.length;i++){
-      var rr=await sb.rpc("ponto_salvar",{p_cracha:state.user.cracha,p_token:state.token,p_data:rows[i].data,p_tipo:rows[i].tipo,p_jornada:rows[i].jornada,p_pontos:rows[i].pontos});
-      if(rr.error) throw new Error(rr.error.message);
-    }
-    msg($("backup-msg"),"Restaurado: "+rows.length+" registro(s) importados, sem apagar os demais dias.","ok");
-    await refreshAll();
-  }catch(e){ msg($("backup-msg"),"Arquivo inválido ou cortado — nada foi alterado.","err"); }
-}
-
 /* ---------- Publicar: arquivos do projeto ---------- */
 var NETLIFY_TOML = '[build]\n  publish = "."\n\n[[headers]]\n  for = "/*"\n  [headers.values]\n    X-Content-Type-Options = "nosniff"\n';
 var MANIFEST = JSON.stringify({name:"Calculadora de Ponto - Anzuly Code",short_name:"Calculadora de Ponto",start_url:"../",scope:"../",display:"standalone",background_color:"#080F20",theme_color:"#080F20",icons:[{src:"icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:"icon-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]},null,2);
@@ -4915,14 +5078,17 @@ function exportRelMes(){
   var recs=state.records.filter(function(r){ return r.data.indexOf(prefix)===0; }).slice().sort(function(a,b){ return a.data<b.data ? -1 : 1; });
   var lines=["Relatório individual — "+(state.user ? state.user.nome : "")+" — "+MONTH_NAMES[now.getMonth()]+"/"+now.getFullYear()+(isDemo() ? " (demonstração, dados fictícios)" : "")];
   lines.push("Data;Dia da semana;Tipo;Jornada;Entrada;Saída;Trabalhadas;Extra do dia;Saldo do dia;Café excedente;Almoço;Atraso");
-  var totE=0, totS=0;
+  var totE=0, totS=0, totSemC=0, totComC=0, diasCafeC=0;
   recs.forEach(function(r){
     var c=r.tipo==="trabalho" ? computeDay(r) : null;
     var saldo=Motor.saldoDia(r);
-    totS+=saldo; if(c) totE+=Math.max(0, c.extra);
+    totS+=saldo; if(c){ totE+=Math.max(0, c.extra); totComC+=Math.max(0, c.extraComExcedente); totSemC+=Math.max(0, c.extraSemExcedente); if(c.coffeeOver) diasCafeC++; }
     lines.push([r.data.split("-").reverse().join("/"), weekdayPT(r.data), r.tipo, r.jornada || "", c ? (r.pontos[0] || "") : "", c ? (r.pontos[r.pontos.length-1] || "") : "", c ? fmtMin(c.effective) : "", c ? fmtMinPlus(c.extra) : "", fmtMinPlus(saldo), c ? fmtMin(c.coffeeExtra) : "", c ? fmtMin(c.lunch) : "", c ? fmtMin(c.atraso) : ""].join(";"));
   });
   lines.push("TOTAL;;;;;;;" + fmtMin(totE) + ";" + fmtMinPlus(totS) + ";;;");
+  lines.push("Horas extras sem excedente de café;" + fmtMin(totSemC));
+  lines.push("Horas extras com excedente de café;" + fmtMin(totComC));
+  lines.push("Diferença;" + fmtMin(totComC-totSemC) + " (" + diasCafeC + " dia(s) com café acima de 15 min)");
   download("relatorio-individual-"+prefix+".csv", lines.join("\n"), "text/csv;charset=utf-8");
   msg($("rel-msg"), "Relatório individual baixado ✓ Com os registros deste mês"+(isDemo() ? " de exemplo desta demonstração." : "."), "ok");
 }
@@ -4957,20 +5123,29 @@ function downloadBlob(name, blob){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },600);
 }
 function relDemoTag(){ return isDemo() ? "Demonstração — dados fictícios de exemplo, gerados neste aparelho. Nada foi enviado ao banco de dados." : ""; }
-function buildReportData(kind){
-  var now=new Date(), prefix=now.getFullYear()+"-"+pad(now.getMonth()+1), mesLbl=MONTH_NAMES[now.getMonth()]+"/"+now.getFullYear();
+function buildReportData(kind, prefixOverride){
+  var now=new Date(), prefix=prefixOverride || (now.getFullYear()+"-"+pad(now.getMonth()+1));
+  var mesLbl = prefixOverride ? (MONTH_NAMES[parseInt(prefixOverride.split("-")[1],10)-1]+"/"+prefixOverride.split("-")[0]) : (MONTH_NAMES[now.getMonth()]+"/"+now.getFullYear());
   var quem=(state.user ? state.user.nome : "");
   if(kind==="individual" || kind==="banco" || kind==="fechamento-ind"){
     var recs=state.records.filter(function(r){ return r.data.indexOf(prefix)===0; }).slice().sort(function(a,b){ return a.data<b.data ? -1 : 1; });
     if(kind==="individual"){
-      var totE=0, totS=0, linhasI=[];
+      var totE=0, totS=0, totSem=0, totCom=0, diasCafeAcima=0, linhasI=[];
       recs.forEach(function(r){
         var c=r.tipo==="trabalho" ? computeDay(r) : null;
-        var saldo=Motor.saldoDia(r); totS+=saldo; if(c) totE+=Math.max(0, c.extra);
-        linhasI.push([r.data.split("-").reverse().join("/"), weekdayPT(r.data), r.tipo, r.jornada || "—", c ? (r.pontos[0] || "—") : "—", c ? (r.pontos[r.pontos.length-1] || "—") : "—", c ? fmtMin(c.effective) : "—", c ? fmtMinPlus(c.extra) : "—", fmtMinPlus(saldo), c ? fmtMin(c.coffeeExtra) : "—", c ? fmtMin(c.lunch) : "—", c ? fmtMin(c.atraso) : "—"]);
+        var saldo=Motor.saldoDia(r); totS+=saldo;
+        if(c){ totE+=Math.max(0, c.extra); totCom+=Math.max(0, c.extraComExcedente); totSem+=Math.max(0, c.extraSemExcedente); if(c.coffeeOver) diasCafeAcima++; }
+        linhasI.push([r.data.split("-").reverse().join("/"), weekdayPT(r.data), r.tipo, r.jornada || "—", c ? (r.pontos[0] || "—") : "—", c ? (r.pontos[r.pontos.length-1] || "—") : "—", c ? fmtMin(c.effective) : "—", c ? fmtMinPlus(c.extra) : "—", c ? fmtMinPlus(c.extraSemExcedente) : "—", c ? fmtMinPlus(c.extraComExcedente) : "—", fmtMinPlus(saldo), c ? fmtMin(c.coffeeExtra) : "—", c ? fmtMin(c.lunch) : "—", c ? fmtMin(c.atraso) : "—"]);
       });
-      linhasI.push(["TOTAL","","","","","", "", fmtMin(totE), fmtMinPlus(totS), "", "", ""]);
-      return { titulo:"Relatório individual — "+mesLbl, subtitulo:quem+(isDemo() ? " · demonstração" : ""), intro:[relDemoTag()], colunas:["Data","Dia","Tipo","Jornada","Entrada","Saída","Trabalhadas","Extra","Saldo","Café exc.","Almoço","Atraso"], linhas:linhasI, base:"relatorio-individual-"+prefix };
+      linhasI.push(["TOTAL","","","","","", "", fmtMin(totE), fmtMin(totSem), fmtMin(totCom), fmtMinPlus(totS), "", "", ""]);
+      var introMes=[
+        "Horas extras sem excedente de café: "+fmtMin(totSem),
+        "Horas extras com excedente de café: "+fmtMin(totCom),
+        "Diferença: "+fmtMin(totCom-totSem)+" — "+diasCafeAcima+" dia(s) com café acima de 15 min × 15 min. Regra do café: até 15 min conta como trabalho; passou de 15 min, a empresa desconta os 15 min inteiros daquele dia (total sem excedente). Na conta com excedente, só o que passa de 15 min desconta.",
+        "Sua meta de horas extras por dia: "+fmtMin(getMetaMin())+" · Limite: 01h59",
+        relDemoTag()
+      ];
+      return { titulo:"PDF do mês — Relatório individual — "+mesLbl, subtitulo:quem+(isDemo() ? " · demonstração" : ""), intro:introMes, colunas:["Data","Dia","Tipo","Jornada","Entrada","Saída","Trabalhadas","Extra","Extra sem exc. café","Extra com exc. café","Saldo","Café exc.","Almoço","Atraso"], linhas:linhasI, base:"relatorio-individual-"+prefix };
     }
     if(kind==="banco"){
       var banco=Motor.bancoDeHoras(recs), acc=0, linhasB=[];
@@ -4985,7 +5160,7 @@ function buildReportData(kind){
       var c=r.tipo==="trabalho" ? computeDay(r) : null;
       linhasF.push([r.data.split("-").reverse().join("/"), r.tipo, r.jornada || "—", c ? fmtMinPlus(c.extra) : "—", r.anexo ? r.anexo.nome : "—", r.aprovacao ? (r.aprovacao.status+(r.aprovacao.motivo ? " — "+r.aprovacao.motivo : "")) : ((r.tipo==="folga" || r.tipo==="atestado") ? "pendente" : "—")]);
     });
-    return { titulo:"Fechamento do mês — "+mesLbl, subtitulo:quem+(isDemo() ? " · demonstração" : ""), intro:["Status do mês: "+(fechado ? "fechado" : "aberto")+" · Dias trabalhados: "+s.trab+" · Horas extras: "+fmtMin(s.extra)+" · Café a mais: "+fmtMin(s.cafe)+" · Folgas: "+s.folga+" · Faltas: "+s.falta+" · Atestados: "+s.atest+" · Domingos trabalhados: "+s.dom, relDemoTag()], colunas:["Data","Tipo","Jornada","Horas extras","Anexo","Aprovação"], linhas:linhasF, base:"fechamento-mes-"+prefix };
+    return { titulo:"Fechamento do mês — "+mesLbl, subtitulo:quem+(isDemo() ? " · demonstração" : ""), intro:["Status do mês: "+(fechado ? "fechado" : "aberto")+" · Dias trabalhados: "+s.trab+" · Horas extras: "+fmtMin(s.extra)+" · Café a mais: "+fmtMin(s.cafe)+" · Folgas: "+s.folga+" · Faltas: "+s.falta+" · Atestados: "+s.atest+" · Domingos trabalhados: "+s.dom, "Horas extras sem excedente de café: "+fmtMin(s.extraSem)+" · Horas extras com excedente de café: "+fmtMin(s.extraCom)+" · Diferença: "+fmtMin(s.extraDif)+" ("+s.diasCafeAcima+" dia(s) com café acima de 15 min × 15 min)", relDemoTag()], colunas:["Data","Tipo","Jornada","Horas extras","Anexo","Aprovação"], linhas:linhasF, base:"fechamento-mes-"+prefix };
   }
   /* Relatórios da equipe (demonstração do Gestor e do RH) */
   var team=getDemoTeam();
@@ -5005,12 +5180,12 @@ function buildReportData(kind){
     var linhasX=[];
     recsEq.filter(function(r){ return r.tipo==="trabalho"; }).sort(function(a,b){ return a.data<b.data ? -1 : (a.data>b.data ? 1 : (a.cracha<b.cracha ? -1 : 1)); }).forEach(function(r){
       var c=computeDay(r); if(!c) return;
-      var sit = c.extra>=120 ? "Estourou o limite" : c.extra>=110 ? "Zona de risco (meta/limite)" : c.extra>0 ? "Extra normal" : "Sem extra";
+      var sit = c.extra>=120 ? "Estourou o limite" : c.extra>=getMetaMin() ? "Zona de risco (meta/limite)" : c.extra>0 ? "Extra normal" : "Sem extra";
       linhasX.push([r.data.split("-").reverse().join("/"), nomeDe(r.cracha), r.cracha, r.jornada || "—", r.pontos[0] || "—", r.pontos[r.pontos.length-1] || "—", fmtMin(c.effective), fmtMinPlus(c.extra), sit]);
     });
     var totX=0; team.funcionarios.forEach(function(f){ totX+=demoTeamStats(team, f.cracha).extra; });
     linhasX.push(["TOTAL DA EQUIPE","","","","","", "", fmtMin(totX), ""]);
-    return { titulo:"Horas extras da equipe — "+mesLbl, subtitulo:"Detalhe por dia e por funcionária · meta diária 01h50 · limite 01h59", intro:[relDemoTag()], colunas:["Data","Nome","Crachá","Jornada","Entrada","Saída","Trabalhadas","Extra","Situação"], linhas:linhasX, base:"horas-extras-equipe-"+prefix };
+    return { titulo:"Horas extras da equipe — "+mesLbl, subtitulo:"Detalhe por dia e por funcionária · meta diária "+fmtMin(getMetaMin())+" · limite 01h59", intro:[relDemoTag()], colunas:["Data","Nome","Crachá","Jornada","Entrada","Saída","Trabalhadas","Extra","Situação"], linhas:linhasX, base:"horas-extras-equipe-"+prefix };
   }
   if(kind==="faltas-atrasos"){
     var linhasFA=[];
@@ -5111,9 +5286,9 @@ function exportReportCSV(data){
   download(data.base+".csv", lines.join("\n"), "text/csv;charset=utf-8");
   return true;
 }
-function exportReportAs(kind, fmt, msgId){
+function exportReportAs(kind, fmt, msgId, prefixOverride){
   var el=msgId ? $(msgId) : null;
-  var data=buildReportData(kind);
+  var data=buildReportData(kind, prefixOverride);
   if(!data){ if(el) msg(el, "Relatório indisponível agora.", "err"); return; }
   var ok=false, nomeFmt = fmt==="pdf" ? "PDF" : fmt==="xlsx" ? "Excel (.xlsx)" : "CSV";
   if(fmt==="pdf") ok=exportReportPDF(data);
@@ -5258,11 +5433,9 @@ var EVOLUCAO_SQL = [
 "create index if not exists idx_auditoria_empresa_data on public.auditoria (empresa_id, criado_em);",
 "create index if not exists idx_registros_cracha_data on public.registros_ponto (cracha, data);",
 "",
-"-- 10) LGPD e operação: documentos de atestado são dado de saúde —",
+"-- 10) LGPD: documentos de atestado são dado de saúde —",
 "--     ficam no bucket privado 'atestados' (seção 7), com acesso por",
-"--     URL assinada temporária gerada no servidor. Confira no painel",
-"--     do Supabase o backup automático do projeto (Settings > Database",
-"--     > Backups) antes de implantar a plataforma em uma empresa."
+"--     URL assinada temporária gerada no servidor."
 ].join("\n");
 function copySQLEvo(){
   var done=function(){ var t=$("copy-msg-evo"); if(t) msg(t, "SQL de evolução copiado! Cole no SQL Editor do Supabase e toque em Run — rode uma única vez, depois do SQL das tabelas.", "ok"); };
@@ -5312,6 +5485,7 @@ document.addEventListener("DOMContentLoaded", async function(){
   var evoView=$("sql-evo-view"); if(evoView) evoView.textContent=EVOLUCAO_SQL;
   renderMotorTestes("testes-motor-body");
   $("btn-login").addEventListener("click", doLogin);
+  var syncBtn=$("sync-status-btn"); if(syncBtn) syncBtn.addEventListener("click", function(){ syncBarOpen=!syncBarOpen; var bar=$("offline-bar"); if(bar) bar.classList.toggle("hidden", !syncBarOpen); syncBtn.setAttribute("aria-expanded", syncBarOpen?"true":"false"); });
   /* "Ver demonstração" abre SOMENTE a vitrine interna da demonstração
      (4 papéis + roteiro guiado de 5 paradas) — ela é a demonstração inteira. */
   $("btn-demo-open").addEventListener("click", function(){ openShowcase(false); });
@@ -5327,6 +5501,10 @@ document.addEventListener("DOMContentLoaded", async function(){
   var bRelB=$("btn-rel-banco"); if(bRelB) bRelB.addEventListener("click", exportRelBanco);
   var bRelMP=$("btn-rel-mes-pdf"); if(bRelMP) bRelMP.addEventListener("click", function(){ exportReportAs("individual","pdf","rel-msg"); });
   var bRelMX=$("btn-rel-mes-xlsx"); if(bRelMX) bRelMX.addEventListener("click", function(){ exportReportAs("individual","xlsx","rel-msg"); });
+  var bCalPdf=$("btn-cal-pdf-mes"); if(bCalPdf) bCalPdf.addEventListener("click", function(){ var cur=state.calCursor || new Date(); var pfx=cur.getFullYear()+"-"+pad(cur.getMonth()+1); exportReportAs("individual","pdf","cal-pdf-msg",pfx); });
+  var cfgMetaIn=$("cfg-meta"); if(cfgMetaIn) wireTimeMask(cfgMetaIn);
+  var bSaveMeta=$("btn-save-meta"); if(bSaveMeta) bSaveMeta.addEventListener("click", saveMetaFromConfig);
+  refreshMetaUI();
   var bRelBP=$("btn-rel-banco-pdf"); if(bRelBP) bRelBP.addEventListener("click", function(){ exportReportAs("banco","pdf","rel-msg"); });
   var bRelBX=$("btn-rel-banco-xlsx"); if(bRelBX) bRelBX.addEventListener("click", function(){ exportReportAs("banco","xlsx","rel-msg"); });
   document.querySelectorAll("[data-rel-fmt]").forEach(function(b){
@@ -5338,7 +5516,7 @@ document.addEventListener("DOMContentLoaded", async function(){
   });
   var bTestes=$("btn-testes-motor"); if(bTestes) bTestes.addEventListener("click", function(){ renderMotorTestes("testes-motor-body"); });
   var bEvo=$("btn-copy-sql-evo"); if(bEvo) bEvo.addEventListener("click", copySQLEvo);
-  var bAdmT=$("btn-adm-testes"); if(bAdmT) bAdmT.addEventListener("click", function(){ renderMotorTestes("adm-testes"); });
+  var bAdmReal=$("btn-adm-real-link"); if(bAdmReal) bAdmReal.addEventListener("click", function(){ exitDemo(); msg($("login-msg"),"Você saiu da demonstração. Para abrir a área Admin real, entre com seu crachá de administradora e seu PIN — a aba Admin aparece só na sua tela.","info"); });
   var bAdmJT=$("btn-adm-jornada-test"); if(bAdmJT) bAdmJT.addEventListener("click", admTestarJornada);
   var bAdmJS=$("btn-adm-jornada-save"); if(bAdmJS) bAdmJS.addEventListener("click", admSalvarJornada);
   var admJC=$("adm-jornada-custom"); if(admJC) wireTimeMask(admJC);
@@ -5388,9 +5566,9 @@ document.addEventListener("DOMContentLoaded", async function(){
     var t=lemSimTimes();
     if(!t){ msg($("lem-msg"),"Preencha a entrada (e o tempo de almoço) para calcular os alertas de saída.","err"); return; }
     var ok1=addDemoReminder(t.a90, "Você chegou a 01h30 de hora extra", true);
-    var ok2=addDemoReminder(t.meta, "Meta de 01h50 de extra batida — hora de sair", true);
+    var ok2=addDemoReminder(t.meta, "Sua meta de "+fmtMin(getMetaMin())+" de extra batida — hora de sair", true);
     var ok3=addDemoReminder(t.lim, "Limite de 01h59! Saia agora para não estourar o ponto", true);
-    if(ok1||ok2||ok3) msg($("lem-msg"),"🔔 Alertas agendados: 01h30 às "+toTime(t.a90)+", meta 01h50 às "+toTime(t.meta)+" e limite 01h59 às "+toTime(t.lim)+". Os que já passaram hoje foram pulados.","ok");
+    if(ok1||ok2||ok3) msg($("lem-msg"),"🔔 Alertas agendados: 01h30 às "+toTime(t.a90)+", sua meta "+fmtMin(getMetaMin())+" às "+toTime(t.meta)+" e limite 01h59 às "+toTime(t.lim)+". Os que já passaram hoje foram pulados.","ok");
     else msg($("lem-msg"),"Todos esses horários já passaram hoje — os alertas valem para horários que ainda vão chegar.","err");
     renderLembretes();
   });
@@ -5398,7 +5576,7 @@ document.addEventListener("DOMContentLoaded", async function(){
   if(bLemSaida) bLemSaida.addEventListener("click", function(){
     var t=lemSimTimes();
     if(!t){ msg($("lem-msg"),"Preencha a entrada (e o tempo de almoço) para calcular a saída da meta.","err"); return; }
-    addDemoReminder(t.meta, "Hora de sair — meta de 01h50 de extra batida");
+    addDemoReminder(t.meta, "Hora de sair — sua meta de "+fmtMin(getMetaMin())+" de extra batida");
   });
   var gAddFolga=$("btn-gest-add-folga"); if(gAddFolga) gAddFolga.addEventListener("click", gestAddFolga);
   var gExp=$("btn-gest-export"); if(gExp) gExp.addEventListener("click", gestExportCSV);
@@ -5458,7 +5636,6 @@ document.addEventListener("DOMContentLoaded", async function(){
     else msg($("setup-gate-msg"),"Esse crachá não é o da administradora. A configuração do banco fica só na tela dela.","err");
   });
   $("setup-badge").addEventListener("keydown",function(e){ if(e.key==="Enter") $("btn-open-setup").click(); });
-  $("btn-copy-sql-login").addEventListener("click", copySQLLogin);
   $("btn-setup-retest").addEventListener("click", setupRetest);
   $("btn-register").addEventListener("click", doRegister);
   $("badge").addEventListener("keydown",function(e){ if(e.key==="Enter") doLogin(); });
@@ -5503,8 +5680,6 @@ document.addEventListener("DOMContentLoaded", async function(){
   renderCafe(); renderSim();
   $("cal-prev").addEventListener("click",function(){ state.calCursor=new Date(state.calCursor.getFullYear(),state.calCursor.getMonth()-1,1); renderCalendar(); });
   $("cal-next").addEventListener("click",function(){ state.calCursor=new Date(state.calCursor.getFullYear(),state.calCursor.getMonth()+1,1); renderCalendar(); });
-  $("btn-export").addEventListener("click", exportBackup);
-  $("import-file").addEventListener("change",function(){ if(this.files&&this.files[0]) importBackup(this.files[0]); });
   $("btn-dl-toml").addEventListener("click",function(){ download("netlify.toml",NETLIFY_TOML); });
   $("btn-dl-readme").addEventListener("click",function(){ download("README.md",README,"text/markdown"); });
   $("btn-dl-manifest").addEventListener("click",function(){ download("manifest.webmanifest",MANIFEST,"application/json"); });
