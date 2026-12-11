@@ -757,7 +757,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
         <h2 id="dash-title">Resumo do mês</h2>
         <p class="muted" id="dash-sub"></p>
         <div class="stats stats-hero" aria-label="Resumo mais importante do mês">
-          <div class="stat stat-hero"><span class="dot" style="background:#3478F6"></span><b id="st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
+          <div class="stat stat-hero"><span class="dot" id="dash-dot-trab" style="background:#3478F6"></span><b id="st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
           <div class="stat stat-hero"><span class="dot" style="background:#f59e0b"></span><b id="st-cafe">00h00</b><span class="lbl">Café a mais (além dos 15 min/dia)</span></div>
           <div class="stat stat-hero"><span class="dot" style="background:#f87171"></span><b id="st-extra-sem">00h00</b><span class="lbl">Hora extra com desconto da empresa do café</span></div>
           <div class="stat stat-hero"><span class="dot" style="background:#22c55e"></span><b id="st-extra-com">00h00</b><span class="lbl">Hora extra sem desconto da empresa do café</span></div>
@@ -999,7 +999,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
         </div>
         <div class="grid-cal" id="cal-grid"></div>
         <div class="cal-legend" aria-label="Legenda do calendário">
-          <span><i style="background:#3478F6"></i> Trabalho</span>
+          <span><i id="cal-legend-trab" style="background:#3478F6"></i> Trabalho — <span id="cal-legend-trab-mes">cor do mês</span></span>
           <span><i style="background:#7c3aed"></i> Folga</span>
           <span><i style="background:#dc2626"></i> Falta sem atestado</span>
           <span><i style="background:#0891b2"></i> Atestado</span>
@@ -1010,7 +1010,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
           <h3 id="cal-sum-title" style="margin:0 0 2px;font-size:15.5px">Resumo do mês</h3>
           <p class="muted" id="cal-sum-sub" style="margin:0"></p>
           <div class="stats stats-hero" aria-label="Resumo mais importante do mês">
-            <div class="stat stat-hero"><span class="dot" style="background:#3478F6"></span><b id="cal-st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
+            <div class="stat stat-hero"><span class="dot" id="cal-dot-trab" style="background:#3478F6"></span><b id="cal-st-trab">0</b><span class="lbl">Dias trabalhados</span></div>
             <div class="stat stat-hero"><span class="dot" style="background:#f59e0b"></span><b id="cal-st-cafe">00h00</b><span class="lbl">Café a mais (além dos 15 min/dia)</span></div>
             <div class="stat stat-hero"><span class="dot" style="background:#f87171"></span><b id="cal-st-extra-sem">00h00</b><span class="lbl">Hora extra com desconto da empresa do café</span></div>
             <div class="stat stat-hero"><span class="dot" style="background:#22c55e"></span><b id="cal-st-extra-com">00h00</b><span class="lbl">Hora extra sem desconto da empresa do café</span></div>
@@ -1156,7 +1156,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
         </div>
         <div class="cc-grid" id="gest-cal-grid"></div>
         <div class="cc-legend" aria-label="Legenda do calendário coletivo">
-          <span><i style="background:#3478F6"></i> Trabalho</span>
+          <span><i id="gest-legend-trab" style="background:#3478F6"></i> Trabalho — cor do mês</span>
           <span><i style="background:#7c3aed"></i> Folga</span>
           <span><i style="background:#dc2626"></i> Falta</span>
           <span><i style="background:#0891b2"></i> Atestado</span>
@@ -1821,7 +1821,15 @@ var SQL = [
 "grant execute on function public.ponto_apagar(text, text, date) to anon, authenticated;"
 ].join("\n");
 
-var MONTH_COLORS = ["#d97706","#db2777","#16a34a","#0284c7","#9333ea","#ea580c","#0891b2","#ca8a04","#65a30d","#e11d48","#7c3aed","#0d9488"];
+/* Cor de cada mês: é a cor dos DIAS TRABALHADOS naquele mês (e da faixa do
+   topo do calendário e do resumo). Cada mês tem a sua — jan âmbar, fev rosa,
+   mar verde, abr azul, mai lima, jun laranja, jul oliva, ago dourado,
+   set esmeralda, out fúcsia, nov terracota, dez vinho. A paleta foi escolhida
+   para NUNCA coincidir com as cores fixas dos outros tipos — folga roxa
+   (#7c3aed), falta vermelha (#dc2626) e atestado verde-azulado (#0891b2) —
+   que foi o erro da paleta antiga: novembro era roxo igual à folga e julho
+   era verde-azulado igual ao atestado, e o dia normal se confundia. */
+var MONTH_COLORS = ["#d97706","#db2777","#16a34a","#1d6ff2","#65a30d","#ea580c","#4d7c0f","#ca8a04","#059669","#c026d3","#9a3412","#be185d"];
 var MONTH_NAMES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 var POINT_LABELS_6 = ["Entrada","Saída café","Volta café","Saída almoço","Volta almoço","Saída"];
 var POINT_LABELS_4 = ["Entrada","Saída café","Volta café","Saída"];
@@ -2646,6 +2654,7 @@ function renderCalendarioColetivo(team){
   if(!gestCalCursor) gestCalCursor=new Date();
   var y=gestCalCursor.getFullYear(), m=gestCalCursor.getMonth();
   var ttl=$("gest-cal-title"); if(ttl) ttl.textContent=MONTH_NAMES[m]+" "+y;
+  var gLegTrab=$("gest-legend-trab"); if(gLegTrab) gLegTrab.style.background=MONTH_COLORS[m];
   var escalas=getDemoEscalas(team);
   var prefix=y+"-"+pad(m+1);
   var byKey={};
@@ -2659,7 +2668,7 @@ function renderCalendarioColetivo(team){
     var dots="";
     team.funcionarios.forEach(function(f){
       var rec=byKey[f.cracha+"|"+iso];
-      if(rec) dots+='<span class="cc-dot" style="background:'+(CC_CORES[rec.tipo]||"#64748b")+'" title="'+esc(f.nome)+" — "+(TIPO_STYLE[rec.tipo] ? TIPO_STYLE[rec.tipo].label : rec.tipo)+'"></span>';
+      if(rec) dots+='<span class="cc-dot" style="background:'+(rec.tipo==="trabalho" ? MONTH_COLORS[m] : (CC_CORES[rec.tipo]||"#64748b"))+'" title="'+esc(f.nome)+" — "+(TIPO_STYLE[rec.tipo] ? TIPO_STYLE[rec.tipo].label : rec.tipo)+'"></span>';
       else if(feriasEm(escalas, f.cracha, iso)) dots+='<span class="cc-dot" style="background:'+CC_CORES.ferias+'" title="'+esc(f.nome)+' — Férias"></span>';
       else if(escalaTrabalha(escalaDe(escalas, f.cracha), iso)) dots+='<span class="cc-dot esc" title="'+esc(f.nome)+' — trabalha pela escala"></span>';
     });
@@ -2679,7 +2688,7 @@ function renderCalendarioColetivo(team){
       var linhas=team.funcionarios.map(function(f){
         var rec=byKey[f.cracha+"|"+iso2];
         var chip;
-        if(rec) chip='<span class="chip" style="background:'+(CC_CORES[rec.tipo]||"#64748b")+'">'+(TIPO_STYLE[rec.tipo] ? TIPO_STYLE[rec.tipo].label : rec.tipo)+(rec.tipo==="trabalho" ? (function(){ var c=computeDay(rec); return c ? " · extra "+fmtMinPlus(c.extra) : ""; })() : "")+'</span>';
+        if(rec) chip='<span class="chip" style="background:'+(rec.tipo==="trabalho" ? MONTH_COLORS[m] : (CC_CORES[rec.tipo]||"#64748b"))+'">'+(TIPO_STYLE[rec.tipo] ? TIPO_STYLE[rec.tipo].label : rec.tipo)+(rec.tipo==="trabalho" ? (function(){ var c=computeDay(rec); return c ? " · extra "+fmtMinPlus(c.extra) : ""; })() : "")+'</span>';
         else if(feriasEm(escalas, f.cracha, iso2)) chip='<span class="chip" style="background:'+CC_CORES.ferias+'">Férias</span>';
         else if(feriado2) chip='<span class="chip" style="background:#a16207">Feriado</span>';
         else if(escalaTrabalha(escalaDe(escalas, f.cracha), iso2)) chip='<span class="chip" style="background:#475569">Trabalha pela escala</span>';
@@ -3075,7 +3084,7 @@ function renderFecharMes(){
   for(var d=1; d<=lastDay; d++){ var iso=prefix+"-"+pad(d); if(!byDate[iso]) missing.push(iso); }
   body.innerHTML='<p style="margin:0 0 10px"><b>'+MONTH_NAMES[m]+' de '+y+'</b> · '+(closed?'<span class="seal ok">✓ Mês fechado</span>':'<span class="seal wait">Mês aberto</span>')+'</p>'
     +'<div class="stats">'
-    +'<div class="stat"><span class="dot" style="background:#3478F6"></span><b>'+s.trab+'</b><span class="lbl">Dias trabalhados</span></div>'
+    +'<div class="stat"><span class="dot" style="background:'+MONTH_COLORS[m]+'"></span><b>'+s.trab+'</b><span class="lbl">Dias trabalhados</span></div>'
     +'<div class="stat"><span class="dot" style="background:#7c3aed"></span><b>'+fmtMin(s.extra)+'</b><span class="lbl">Horas extras no mês</span></div>'
     +'<div class="stat"><span class="dot" style="background:#16a34a"></span><b>'+s.folga+'</b><span class="lbl">Folgas</span></div>'
     +'<div class="stat"><span class="dot" style="background:#dc2626"></span><b>'+s.falta+'</b><span class="lbl">Faltas</span></div>'
@@ -4541,6 +4550,7 @@ function renderDashboard(){
   var monthRecs=state.records.filter(function(r){ return r.data.indexOf(prefix)===0; });
   var s=computeMonthStats(monthRecs);
   $("dash-band").style.background=MONTH_COLORS[m];
+  var dashDotTrab=$("dash-dot-trab"); if(dashDotTrab) dashDotTrab.style.background=MONTH_COLORS[m];
   $("dash-title").textContent="Resumo de "+MONTH_NAMES[m];
   $("dash-sub").textContent=monthRecs.length+" dia(s) registrado(s) neste mês · cor do mês: "+MONTH_NAMES[m];
   $("st-trab").textContent=s.trab;
@@ -4826,6 +4836,11 @@ function renderCalendar(){
   var color=MONTH_COLORS[m];
   $("cal-band").style.background=color;
   $("cal-title").textContent=MONTH_NAMES[m]+" "+y;
+  // Legenda e bolinha do resumo acompanham o mês exibido: o quadradinho de
+  // "Trabalho" mostra a cor DESTE mês e diz o nome dele.
+  var legTrab=$("cal-legend-trab"); if(legTrab) legTrab.style.background=color;
+  var legMes=$("cal-legend-trab-mes"); if(legMes) legMes.textContent="cor de "+MONTH_NAMES[m];
+  var calDotTrab=$("cal-dot-trab"); if(calDotTrab) calDotTrab.style.background=color;
   var prefix=y+"-"+pad(m+1);
   var byDate={}; state.records.forEach(function(r){ byDate[r.data]=r; });
   var first=new Date(y,m,1), startDay=first.getDay(), days=new Date(y,m+1,0).getDate();
@@ -4836,11 +4851,15 @@ function renderCalendar(){
     var style="", title="", cafeOver=false, cafeBadge="";
     if(rec&&TIPO_STYLE[rec.tipo]){
       var ts=TIPO_STYLE[rec.tipo];
-      // Trabalho usa a cor do mês; folga, falta e atestado têm cor própria e fixa,
-      // bem diferente da cor do trabalho — folga nunca se confunde com dia trabalhado.
+      // Dia TRABALHADO usa a cor do mês exibido (MONTH_COLORS): cada mês tem
+      // a sua cor, e ao trocar de mês a cor dos dias trabalhados troca junto.
+      // Folga, falta e atestado mantêm as cores fixas da legenda em qualquer
+      // mês — roxo, vermelho e verde-azulado. A paleta dos meses foi feita
+      // para nunca cair nessas três cores, então o dia normal nunca se
+      // confunde com folga, falta ou atestado.
       var bg = rec.tipo==="trabalho" ? color : ts.bg;
       style="background:"+bg+";color:#fff;border-color:transparent";
-      title=ts.label;
+      title = rec.tipo==="trabalho" ? ts.label+" — cor de "+MONTH_NAMES[m] : ts.label;
       if(rec._pending){ style+=";box-shadow:inset 0 0 0 2px #f59e0b"; title+=" · aguardando envio"; }
       if(rec.tipo==="trabalho"){
         var cc=computeDay(rec);
@@ -4976,7 +4995,11 @@ function weekdayPT(iso){ var p=iso.split("-"); var names=["domingo","segunda-fei
 function dayHeadHTML(iso, tipo){
   var dstr=iso.split("-").reverse().join("/");
   var ts=TIPO_STYLE[tipo]||{bg:"#64748b",label:tipo||"Livre",icon:""};
-  var chip = tipo ? '<span class="day-chip" style="background:'+ts.bg+'">'+ts.icon+' '+ts.label+'</span>' : '<span class="day-chip" style="background:#475569">Livre</span>';
+  // No detalhe do dia, o selo de Trabalho usa a cor do mês daquele dia —
+  // a mesma cor da célula no calendário. Os outros tipos usam a cor fixa.
+  var chipBg=ts.bg;
+  if(tipo==="trabalho"){ var mm=parseInt(iso.split("-")[1],10); if(mm>=1&&mm<=12) chipBg=MONTH_COLORS[mm-1]; }
+  var chip = tipo ? '<span class="day-chip" style="background:'+chipBg+'">'+ts.icon+' '+ts.label+'</span>' : '<span class="day-chip" style="background:#475569">Livre</span>';
   return '<div class="day-head"><div><div class="day-date">'+dstr+'</div><div class="day-week">'+weekdayPT(iso)+'</div></div>'+chip+'</div>';
 }
 function calDayClick(iso){
