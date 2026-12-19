@@ -644,7 +644,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
           <h2 class="show-title">A Calculadora de Ponto que fecha o mês por você</h2>
         </div>
       </div>
-      <p class="show-sub">Soma automática ao vivo, meta de horas extras <b>que a pessoa define</b> e limite de <b>01h59</b> vigiados, fechamento do mês com exportação — e cada pessoa só vê os próprios dados, com crachá + PIN.</p>
+      <p class="show-sub">Soma automática ao vivo, meta de horas extras <b>que a pessoa define</b> e limites por jornada vigiados (<b>01h59</b> na 07h20 · teto de <b>01h20</b> na 08h24), fechamento do mês com exportação — e cada pessoa só vê os próprios dados, com crachá + PIN.</p>
       <div class="show-points">
         <div class="show-point"><b>⏱️ O mês fecha sem planilha</b><span>Horas extras, café excedente, faltas, folgas e atestados já somados dia a dia — no fim do mês, o resumo sai pronto para conferir e exportar para a folha.</span></div>
         <div class="show-point"><b>🛡️ Ninguém estoura o ponto sem perceber</b><span>Meta e limite vigiados na hora de somar, com alertas e carinhas: a funcionária sabe a hora de sair antes de passar do limite.</span></div>
@@ -803,7 +803,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
       </div>
       <div class="card hidden" id="card-lembretes">
         <h2>🔔 Lembretes e notificações</h2>
-        <p class="muted" style="margin:0">Demonstração: agende os lembretes do dia — entrada, café e a saída calculada, com os alertas de 01h30, 01h50 e 01h59 de hora extra. Ficam só neste aparelho.</p>
+        <p class="muted" style="margin:0">Demonstração: agende os lembretes do dia — entrada, café e a saída calculada, com os alertas de hora extra da jornada do dia (na 08h24, o teto é 01h20). Ficam só neste aparelho.</p>
         <div id="lem-perm"></div>
         <div class="lem-sec">
           <h4>⏰ Entrada</h4>
@@ -897,6 +897,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
             <button data-j="08:24">08h24</button>
           </div>
           <p class="muted" id="points-hint" style="margin:10px 0 0">Dia normal: 6 pontos. Domingo muda sozinho para 4 pontos, sem almoço.</p>
+          <p class="muted" id="jornada-hint" style="margin:6px 0 0;font-weight:700"></p>
         </div>
         <div class="card">
           <div class="blk-label">Bloco 2 · Horários do dia</div>
@@ -965,6 +966,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
                 <button data-j="07:20" class="on">07h20</button>
                 <button data-j="08:24">08h24</button>
               </div>
+              <p class="muted" id="calc-jornada-hint" style="margin:8px 0 0;font-weight:700"></p>
               <div class="times" style="margin-top:16px">
                 <div><label style="margin-top:0" for="sim-in">Entrada</label><input type="text" class="time-in" id="sim-in" inputmode="numeric" autocomplete="off" placeholder="–:–"></div>
                 <div><label style="margin-top:0" for="sim-coffee-out">Saída café</label><input type="text" class="time-in" id="sim-coffee-out" inputmode="numeric" autocomplete="off" placeholder="–:–"></div>
@@ -1336,7 +1338,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
         <div class="list-item"><span><b>Jornada 08h24</b></span><b>504 min</b></div>
         <div class="list-item"><span><b>Café incluído na jornada</b><br><span class="muted">Só o que passa disso desconta</span></span><b>15 min</b></div>
         <div class="list-item"><span><b>Meta de hora extra</b><br><span class="muted">Definida pela pessoa em Configurações, na área Admin</span></span><b id="adm-meta-val">01h50</b></div>
-        <div class="list-item"><span><b>Limite operacional</b></span><b>01h59</b></div>
+        <div class="list-item"><span><b>Limite operacional</b><br><span class="muted">Por jornada: 07h20 → 01h59 · 08h24 → teto de 01h20</span></span><b>01h59 / 01h20</b></div>
         <div class="list-item"><span><b>Tolerância de atraso na entrada</b></span><b>10 min</b></div>
         <label for="adm-jornada-custom">Jornada personalizada (HH:MM)</label>
         <input type="text" class="time-in" id="adm-jornada-custom" inputmode="numeric" autocomplete="off" placeholder="–:–">
@@ -3312,15 +3314,21 @@ function lemSimTimes(){
   var l=(aIn && isTimeStr(aIn.value)) ? toMin(aIn.value) : 70;
   if(e===null) return null;
   var j=lemJornada==="08:24" ? 504 : 440;
-  return { a90:e+l+j+90, meta:e+l+j+getMetaMin(), lim:e+l+j+119 };
+  var limLem=extraLimites(lemJornada);
+  /* Na 08h24 o teto é 01h20: o alerta intermediário cai para 01h00 e a
+     saída da meta/limite é a do teto — nada de alertar 01h30/01h59. */
+  var alertaMin=limLem.teto ? 60 : 90;
+  return { a90:e+l+j+alertaMin, alertaMin:alertaMin, meta:e+l+j+limLem.meta, metaMin:limLem.meta, lim:e+l+j+limLem.limite, limMin:limLem.limite, teto:limLem.teto };
 }
 function renderLemSimPreview(){
   var box=$("lem-sim-out"); if(!box) return;
   var t=lemSimTimes();
   if(!t){ box.innerHTML='<p class="muted" style="margin:10px 0 0">Preencha a entrada para ver os horários calculados — café de 15 min certinhos, sem desconto extra, e o almoço que você colocar.</p>'; return; }
-  box.innerHTML='<div class="list-item"><span>Alerta de 01h30 de extra</span><b>'+toTime(t.a90)+'</b></div>'
-    +'<div class="list-item"><span>Saída da meta ('+fmtMin(getMetaMin())+' de extra)</span><b style="color:var(--meta)">'+toTime(t.meta)+'</b></div>'
-    +'<div class="list-item"><span>Limite de 01h59 — sair no máximo às</span><b style="color:var(--danger)">'+toTime(t.lim)+'</b></div>';
+  box.innerHTML='<div class="list-item"><span>Alerta de '+fmtMin(t.alertaMin)+' de extra</span><b>'+toTime(t.a90)+'</b></div>'
+    +'<div class="list-item"><span>'+(t.teto ? 'Saída do teto de 01h20 (jornada 08h24)' : 'Saída da meta ('+fmtMin(t.metaMin)+' de extra)')+'</span><b style="color:var(--meta)">'+toTime(t.meta)+'</b></div>'
+    +'<div class="list-item"><span>'+(t.teto ? 'Teto de 01h20 — sair no máximo às' : 'Limite de 01h59 — sair no máximo às')+'</span><b style="color:var(--danger)">'+toTime(t.lim)+'</b></div>';
+  var blLem=$("btn-lem-alertas");
+  if(blLem) blLem.textContent="Agendar alertas "+fmtMin(t.alertaMin)+" · "+fmtMin(t.metaMin)+" · "+fmtMin(t.limMin);
 }
 function renderLembretes(){
   if(!isDemo()) return;
@@ -3785,6 +3793,76 @@ function setMetaMin(mins){
   }catch(e){}
   MOTOR_CFG.meta = mins;
 }
+/* Limites de hora extra POR JORNADA:
+   - 07h20: meta definida pela pessoa (padrão 01h50) e limite de 01h59.
+   - 08h24: no máximo 01h20 de extra por dia — a meta e o limite dessa
+     jornada são o próprio teto de 01h20, mesmo que a meta salva seja maior. */
+function extraLimites(jornada){
+  if(jornada==="08:24") return { meta:80, limite:80, teto:true };
+  return { meta:getMetaMin(), limite:119, teto:false };
+}
+function jornadaHintTexto(jornada){
+  var lim=extraLimites(jornada);
+  return lim.teto
+    ? "⏱️ Jornada 08h24: no máximo 01h20 de hora extra por dia."
+    : "⏱️ Jornada 07h20: meta de "+fmtMin(lim.meta)+" de extra · limite de 01h59.";
+}
+/* Linhas "Até o almoço / Depois do almoço" a partir do cálculo do dia.
+   Domingo (4 pontos, sem almoço) mostra o total do dia. */
+function periodosHTML(c, cls){
+  cls=cls||"list-item";
+  if(!c) return "";
+  if(c.isSunday || c.antesAlmoco===null || c.antesAlmoco===undefined){
+    return '<div class="'+cls+'"><span>Total do dia (domingo, sem almoço)</span><b>'+fmtMin(c.effective)+'</b></div>';
+  }
+  return '<div class="'+cls+'"><span>Até o almoço</span><b>'+fmtMin(c.antesAlmoco)+'</b></div>'
+    +'<div class="'+cls+'"><span>Depois do almoço</span><b>'+fmtMin(c.depoisAlmoco)+'</b></div>';
+}
+/* Períodos parciais enquanto a pessoa ainda está preenchendo: manhã só
+   quando entrada, café (ida/volta) e saída do almoço já estão certos
+   (para descontar só o excedente do café); tarde com volta do almoço e
+   saída. Domingo: total com entrada, café e saída. */
+function periodosParciaisHTML(pts){
+  var ok=function(i){ return pts[i] && isTimeStr(pts[i]); };
+  var dif=function(a,b){ var d=toMin(pts[b])-toMin(pts[a]); while(d<0) d+=1440; return d; };
+  var h="";
+  if(pts.length===4){
+    if(ok(0)&&ok(1)&&ok(2)&&ok(3)){
+      var cafeD=dif(1,2), tot=dif(0,3)-Math.max(0,cafeD-15);
+      h+='<div class="list-item"><span>Total do dia (domingo, sem almoço)</span><b>'+fmtMin(tot)+'</b></div>';
+    }
+    return h;
+  }
+  if(ok(0)&&ok(1)&&ok(2)&&ok(3)){
+    var cafe=dif(1,2);
+    h+='<div class="list-item"><span>Até o almoço</span><b>'+fmtMin(dif(0,3)-Math.max(0,cafe-15))+'</b></div>';
+  }
+  if(ok(4)&&ok(5)){
+    h+='<div class="list-item"><span>Depois do almoço</span><b>'+fmtMin(dif(4,5))+'</b></div>';
+  }
+  return h;
+}
+/* Alerta do limite da jornada: estourou o teto (08h24) / limite (07h20),
+   teto atingido ou perto de estourar. Vazio quando está tudo tranquilo. */
+function alertaExtraHTML(c, jornada){
+  if(!c) return "";
+  var lim=extraLimites(jornada);
+  if(c.extra>lim.limite){
+    return lim.teto
+      ? '<div class="alert err">🚨 <b>Passou do teto da jornada 08h24!</b><br>Extra atual: <b>'+fmtMinPlus(c.extra)+'</b> — o máximo nessa jornada é <b>01h20</b> por dia, e passou <b>'+fmtMin(c.extra-lim.limite)+'</b>.</div>'
+      : '<div class="alert err">🚨 <b>Estourou!</b><br>Extra atual: <b>'+fmtMinPlus(c.extra)+'</b> — passou <b>'+fmtMin(c.extra-lim.limite)+'</b> do limite de 01h59.</div>';
+  }
+  if(lim.teto && c.extra===lim.limite){
+    return '<div class="alert warn">⚠️ <b>Teto de 01h20 atingido</b> — é o máximo de extra da jornada 08h24. Hora de sair!</div>';
+  }
+  if(lim.teto && c.extra>=60){
+    return '<div class="alert warn">⚠️ <b>Perto do teto da jornada 08h24:</b> extra atual de <b>'+fmtMinPlus(c.extra)+'</b> — faltam <b>'+(lim.limite-c.extra)+' minutos</b> para o máximo de 01h20.</div>';
+  }
+  if(!lim.teto && c.extra>lim.meta){
+    return '<div class="alert warn">⚠️ <b>Você está quase estourando!</b><br>Extra atual: <b>'+fmtMinPlus(c.extra)+'</b>. Faltam <b>'+(lim.limite-c.extra)+' minutos</b> para atingir o limite de 01h59.</div>';
+  }
+  return "";
+}
 var MOTOR_CFG = {
   cafeIncluido: 15,
   meta: 110,
@@ -3831,7 +3909,14 @@ var Motor = {
     var extraComExcedente = extra;
     var extraSemExcedente = extra - (coffeeOver ? this.cfg.cafeIncluido : 0);
     var atraso = raw[0]<720 ? Math.max(0, raw[0] - (this.cfg.entradaEsperada + this.cfg.toleranciaAtraso)) : 0;
-    return { presence:presence, coffee:coffee, coffeeExtra:coffeeExtra, coffeeOver:coffeeOver, lunch:lunch, effective:effective, trabalhado:effective, extra:extra, extraComExcedente:extraComExcedente, extraSemExcedente:extraSemExcedente, saldo:extra, jornadaMin:target, isSunday:isSun, isHoliday:this.ehFeriado(rec.data), overnight:virada, atraso:atraso };
+    /* Trabalhado antes/depois do almoço: manhã = entrada → saída do
+       almoço descontando só o excedente do café (acima de 15 min);
+       tarde = volta do almoço → saída. Domingo (4 pontos): sem almoço,
+       os dois ficam null e a tela mostra o total do dia. */
+    var antesAlmoco = pts.length>=6 ? (pts[3]-pts[0]-coffeeExtra) : null;
+    var depoisAlmoco = pts.length>=6 ? (pts[5]-pts[4]) : null;
+    var lims = extraLimites(rec.jornada);
+    return { presence:presence, coffee:coffee, coffeeExtra:coffeeExtra, coffeeOver:coffeeOver, lunch:lunch, effective:effective, trabalhado:effective, antesAlmoco:antesAlmoco, depoisAlmoco:depoisAlmoco, extra:extra, extraComExcedente:extraComExcedente, extraSemExcedente:extraSemExcedente, saldo:extra, jornadaMin:target, metaExtra:lims.meta, limiteExtra:lims.limite, isSunday:isSun, isHoliday:this.ehFeriado(rec.data), overnight:virada, atraso:atraso };
   },
   saldoDia: function(rec, opts){
     if(!rec) return 0;
@@ -3851,6 +3936,13 @@ var Motor = {
     var recBase={ tipo:"trabalho", jornada:"07:20", data:"2026-12-05", pontos:base };
     chk("Dia normal 07h20: saída 17:20 = meta de 01h50 de extra", Motor.calcular(recBase).extra, 110);
     chk("Jornada 08h24: mesmos pontos = 00h46 de extra", Motor.calcular({ tipo:"trabalho", jornada:"08:24", data:"2026-12-05", pontos:base }).extra, 46);
+    var ex824=Motor.calcular({ tipo:"trabalho", jornada:"08:24", data:"2026-12-05", pontos:["07:00","07:56","08:11","10:50","12:20","17:49"] });
+    chk("08h24 exemplo: até o almoço = 03h50", ex824.antesAlmoco, 230);
+    chk("08h24 exemplo: depois do almoço = 05h29", ex824.depoisAlmoco, 329);
+    chk("08h24 exemplo: extra de 00h55 (dentro do teto)", ex824.extra, 55);
+    chk("08h24: meta e limite são o teto de 01h20", ex824.metaExtra+"/"+ex824.limiteExtra, "80/80");
+    chk("07h20: limite continua 01h59", Motor.calcular(recBase).limiteExtra, 119);
+    chk("Até o almoço desconta só o excedente do café (café de 25 min)", Motor.calcular({ tipo:"trabalho", jornada:"07:20", data:"2026-12-05", pontos:["07:00","09:00","09:25","11:30","12:40","17:20"] }).antesAlmoco, 260);
     chk("Café de 20 min: excedente de só 5 min", Motor.calcular({ tipo:"trabalho", jornada:"07:20", data:"2026-12-05", pontos:["07:00","09:30","09:50","11:30","12:40","17:20"] }).coffeeExtra, 5);
     chk("Café de 20 min: extra cai para 01h45", Motor.calcular({ tipo:"trabalho", jornada:"07:20", data:"2026-12-05", pontos:["07:00","09:30","09:50","11:30","12:40","17:20"] }).extra, 105);
     chk("Café de 10 min: excedente zero", Motor.calcular({ tipo:"trabalho", jornada:"07:20", data:"2026-12-05", pontos:["07:00","09:30","09:40","11:30","12:40","17:10"] }).coffeeExtra, 0);
@@ -3859,6 +3951,7 @@ var Motor = {
     var dom=Motor.calcular({ tipo:"trabalho", jornada:"07:20", data:"2026-12-06", pontos:["07:00","10:00","10:15","14:50"] });
     chk("Domingo de 4 pontos (sem almoço): extra de 00h30", dom.extra, 30);
     chk("Domingo é reconhecido pelo formato de 4 pontos", String(dom.isSunday), "true");
+    chk("Domingo sem almoço: períodos antes/depois ficam vazios (vale o total)", String(dom.antesAlmoco)+"/"+String(dom.depoisAlmoco), "null/null");
     var vir=Motor.calcular({ tipo:"trabalho", jornada:"07:20", data:"2026-12-05", pontos:["22:00","01:00","01:15","03:00","04:00","06:20"] });
     chk("Virada de dia 22:00 → 06:20: jornada exata, extra zero", vir.extra, 0);
     chk("Virada de dia é detectada", String(vir.overnight), "true");
@@ -3878,6 +3971,18 @@ var Motor = {
     chk("Memes: 01h50 ainda é atenção redobrada (nível 2)", String(memeLevel(110)), "2");
     chk("Memes: 01h51 é quase estourando (nível 3)", String(memeLevel(111)), "3");
     chk("Memes: 01h59 ainda é quase estourando (nível 3)", String(memeLevel(119)), "3");
+    chk("08h24: 00h59 ainda é tranquilo (nível 0)", String(memeLevel(59,"08:24")), "0");
+    chk("08h24: 01h00 já merece atenção (nível 1)", String(memeLevel(60,"08:24")), "1");
+    chk("08h24: 01h05 (faltam 15 min p/ o teto) é atenção, nunca tranquilo", String(memeLevel(65,"08:24")), "1");
+    chk("08h24: 01h10 é atenção redobrada (nível 2)", String(memeLevel(70,"08:24")), "2");
+    chk("08h24: 01h15 (faltam 5 min p/ o teto) é quase estourando (nível 3)", String(memeLevel(75,"08:24")), "3");
+    chk("08h24: carinha de 01h15 é Quase! (nível 3)", String(faceLevel(75,"08:24")), "3");
+    chk("08h24: 01h20 é teto atingido (nível 3, sem estourar)", String(memeLevel(80,"08:24")), "3");
+    chk("08h24: 01h21 estourou o teto (nível 4)", String(memeLevel(81,"08:24")), "4");
+    chk("07h20: 01h15 continua tranquilo (nível 0)", String(memeLevel(75,"07:20")), "0");
+    chk("08h24: cartão de 01h15 diz Quase/perto do teto, sem tranquilo nem 01h30", (function(){ var h=facesHTML(75,"08:24"); return (h.indexOf("Quase estourando")>=0 && h.indexOf("teto de 01h20")>=0 && h.indexOf("Situação tranquila")<0 && h.indexOf("01h30")<0 && h.indexOf("01h59")<0) ? "ok" : "falhou"; })(), "ok");
+    chk("08h24: cartão de 01h20 diz teto atingido", (function(){ var h=facesHTML(80,"08:24"); return (h.indexOf("Teto de 01h20 atingido")>=0 && h.indexOf("01h30")<0) ? "ok" : "falhou"; })(), "ok");
+    chk("08h24: cartão de 01h21 diz que estourou o teto", (function(){ var h=facesHTML(81,"08:24"); return h.indexOf("Estourou o teto de 01h20")>=0 ? "ok" : "falhou"; })(), "ok");
     chk("Memes: banco tem 20 frases por nível (100 no total)", MEMES.map(function(l){ return l.length; }).join(","), "20,20,20,20,20");
     chk("Memes: sorteio evita os últimos memes mostrados", (function(){ var mem={hist:MEMES[0].slice(0,15).map(function(m){ return m.id; }),nivel:0,id:null}; var esc=sortearMeme(0,mem); return MEMES[0].slice(15).some(function(m){ return m.id===esc.id; }) ? "ok" : "falhou"; })(), "ok");
     chk("Memes: meme fica estável enquanto o nível não muda", (function(){ memeMemoria.__teste={hist:[],nivel:-1,id:null}; var antes=memePessoa; memePessoa=function(){ return "__teste"; }; var a=memeDoMomento(50), b=memeDoMomento(80); memePessoa=antes; delete memeMemoria.__teste; return (a && b && a.meme.id===b.meme.id) ? "ok" : "falhou"; })(), "ok");
@@ -3894,10 +3999,16 @@ function renderMotorTestes(elId){
   try{ console.info("[Motor] "+ok+"/"+res.length+" testes passaram"); }catch(e){}
 }
 /* ---------- Memes brasileiros do ponto ----------
-   Classificação EXATA pedida para a hora extra do dia (em minutos, sem
-   arredondar): até 01h30 tranquilo · 01h31–01h40 merece atenção ·
-   01h41–01h50 atenção redobrada · 01h51–01h59 quase estourando ·
-   a partir de 02h00 estourou. O meme aparece SÓ na Calculadora de
+   Classificação da hora extra do dia POR JORNADA (em minutos, sem
+   arredondar) — cartão, carinhas, frase e aviso sempre concordam:
+   - 07h20 (limite 01h59): até 01h30 tranquilo · 01h31–01h40 merece
+     atenção · 01h41–01h50 atenção redobrada · 01h51–01h59 quase
+     estourando · a partir de 02h00 estourou.
+   - 08h24 (teto 01h20): até 00h59 tranquilo · 01h00–01h05 merece
+     atenção · 01h06–01h10 atenção redobrada · 01h11–01h19 quase
+     estourando · 01h20 teto atingido · acima de 01h20 estourou.
+     Perto do teto nunca é "tranquilo" nem "até 01h30" nessa jornada.
+   O meme aparece SÓ na Calculadora de
    jornada e na hora de somar/registrar o ponto — nunca no Início,
    no Calendário ou nas demais telas.
    Banco de imagens: por direitos de uso, nada de foto de terceiros —
@@ -3911,15 +4022,32 @@ var MEME_NIVEIS=[
   {nome:"Quase estourando", faixa:"01h51 a 01h59 de extra", cor:"#ea580c"},
   {nome:"Estourou", faixa:"a partir de 02h00 de extra", cor:"#dc2626"}
 ];
-function memeLevel(extra){
+/* Mesmos 5 níveis, mas com as faixas do teto de 01h20 da jornada 08h24.
+   O nível 3 cobre 01h11–01h20 (01h20 = teto atingido, cartão próprio);
+   acima de 01h20 é estouro. Nada de "até 01h30" nessa jornada. */
+var MEME_NIVEIS_0824=[
+  {nome:"Situação tranquila", faixa:"até 00h59 de extra · teto de 01h20 na 08h24", cor:"#22c55e"},
+  {nome:"Merece atenção", faixa:"01h00 a 01h05 de extra · perto do teto de 01h20", cor:"#eab308"},
+  {nome:"Atenção redobrada", faixa:"01h06 a 01h10 de extra · perto do teto de 01h20", cor:"#f59e0b"},
+  {nome:"Quase estourando", faixa:"01h11 a 01h19 de extra · quase no teto de 01h20", cor:"#ea580c"},
+  {nome:"Estourou", faixa:"acima de 01h20 de extra · teto da 08h24", cor:"#dc2626"}
+];
+function memeLevel(extra, jornada){
   if(extra===null||extra===undefined||isNaN(extra)) return -1;
+  if(jornada==="08:24"){
+    if(extra<=59) return 0;
+    if(extra<=65) return 1;
+    if(extra<=70) return 2;
+    if(extra<=80) return 3;
+    return 4;
+  }
   if(extra<=90) return 0;
   if(extra<=100) return 1;
   if(extra<=110) return 2;
   if(extra<=119) return 3;
   return 4;
 }
-function faceLevel(extra){ return memeLevel(extra); }
+function faceLevel(extra, jornada){ return memeLevel(extra, jornada); }
 /* Banco de memes: 20 frases por nível (100 no total), cada uma com a
    referência brasileira que combina com a frase. */
 var MEME_FRASES=[
@@ -4052,25 +4180,34 @@ var MEMES=MEME_FRASES.map(function(lista, nivel){
    - Mudou de nível → sorteia um meme novo do nível novo. */
 var memeMemoria={};
 function memePessoa(){ return (state.user && state.user.cracha) ? String(state.user.cracha) : (isDemo() ? "demo" : "anon"); }
-function sortearMeme(nivel, mem){
+function sortearMeme(nivel, mem, jornada){
   var lista=MEMES[nivel];
+  /* Na 08h24, fora as frases das faixas da 07h20 (01h59/02h00), as de
+     "meta" (o teto de 01h20 é máximo, não meta para bater) e as que
+     dizem que o limite ainda está longe — perto do teto, não está. */
+  if(jornada==="08:24"){
+    var filtrada=lista.filter(function(m){ return !/01h59|02h00|\bmeta\b|limite ainda tá longe|falta chão/i.test(m.frase); });
+    if(filtrada.length) lista=filtrada;
+  }
   var disp=lista.filter(function(m){ return mem.hist.indexOf(m.id)<0; });
   if(!disp.length) disp=lista;
   var esc=disp[Math.floor(Math.random()*disp.length)];
   mem.hist.push(esc.id);
   while(mem.hist.length>5) mem.hist.shift();
-  mem.nivel=nivel; mem.id=esc.id;
+  mem.nivel=nivel; mem.id=esc.id; mem.jornada=jornada||"07:20";
   return esc;
 }
-function memeDoMomento(extra){
-  var nivel=memeLevel(extra);
+function memeDoMomento(extra, jornada){
+  var nivel=memeLevel(extra, jornada);
   if(nivel<0) return null;
   var k=memePessoa();
-  var mem=memeMemoria[k]||(memeMemoria[k]={hist:[],nivel:-1,id:null});
-  if(mem.nivel===nivel && mem.id){
+  var mem=memeMemoria[k]||(memeMemoria[k]={hist:[],nivel:-1,id:null,jornada:null});
+  /* Estável só dentro da mesma jornada E do mesmo nível: trocou a
+     jornada, o nível passa a valer pelas faixas dela e sorteia de novo. */
+  if(mem.nivel===nivel && mem.jornada===(jornada||"07:20") && mem.id){
     for(var i=0;i<MEMES[nivel].length;i++) if(MEMES[nivel][i].id===mem.id) return {nivel:nivel, meme:MEMES[nivel][i]};
   }
-  return {nivel:nivel, meme:sortearMeme(nivel, mem)};
+  return {nivel:nivel, meme:sortearMeme(nivel, mem, jornada)};
 }
 function faceSVG(mood){
   var mouth = mood===0?'<path d="M10 15q4 3 8 0" stroke="#0f1c33" stroke-width="2" fill="none" stroke-linecap="round"/>'
@@ -4088,18 +4225,46 @@ var FACES=[
   {label:"Quase!", color:"#ea580c"},
   {label:"Estourou", color:"#dc2626"}
 ];
-function facesStripHTML(extra){
-  var lvl=faceLevel(extra);
+function facesStripHTML(extra, forcarNivel){
+  var lvl=(forcarNivel!==undefined && forcarNivel!==null) ? forcarNivel : faceLevel(extra);
   var h='<div class="faces">';
   FACES.forEach(function(f,i){ h+='<div class="face'+(i===lvl?" on":"")+'"><div class="bubble" style="background:'+f.color+'33;border:2px solid '+f.color+'">'+faceSVG(i)+'</div><small>'+f.label+'</small></div>'; });
   return h+'</div>';
 }
-function facesHTML(extra){
-  var h=facesStripHTML(extra);
-  var sel=memeDoMomento(extra);
-  if(sel){ var nv=MEME_NIVEIS[sel.nivel], m=sel.meme;
+function facesHTML(extra, jornada){
+  var teto0824 = jornada==="08:24" && extra!==null && extra!==undefined && !isNaN(extra);
+  /* Na jornada 08h24, passar do teto de 01h20 já é estouro — mesmo que
+     pelas faixas da 07h20 (pensadas para o limite de 01h59) a extra ainda
+     parecesse tranquila. Mostra a carinha de estouro com o teto certo. */
+  if(teto0824 && extra>80){
+    return facesStripHTML(extra,4)
+      +'<div class="meme" style="background:#dc2626"><div class="meme-title">Estourou o teto de 01h20 da jornada 08h24!</div>'
+      +'<div class="meme-sub">Nessa jornada, o máximo é 01h20 de hora extra por dia.</div>'
+      +'<div class="meme-stats"><div class="meme-stat"><span>Extra atual</span><b>'+fmtMinPlus(extra)+'</b></div>'
+      +'<div class="meme-stat"><span>Passou do teto</span><b>'+fmtMin(extra-80)+'</b></div></div></div>';
+  }
+  /* Exatamente 01h20 na 08h24: teto atingido (carinha Quase!, cartão
+     laranja igual ao aviso) — nem tranquilo, nem estourado. */
+  if(teto0824 && extra===80){
+    return facesStripHTML(extra,3)
+      +'<div class="meme" style="background:#ea580c"><div class="meme-title">Teto de 01h20 atingido — hora de sair!</div>'
+      +'<div class="meme-sub">É o máximo de hora extra da jornada 08h24. Não passa daí.</div>'
+      +'<div class="meme-nivel">Quase estourando · teto de 01h20 atingido na 08h24</div>'
+      +'<div class="meme-stats"><div class="meme-stat"><span>Extra atual</span><b>'+fmtMinPlus(extra)+'</b></div>'
+      +'<div class="meme-stat"><span>Teto da 08h24</span><b>01h20</b></div></div></div>';
+  }
+  /* Demais casos: nível, carinha, cor, faixa e frase saem das faixas da
+     própria jornada — na 08h24, perto do teto (ex.: 01h15, faltando
+     5 min) é Quase!, nunca Tranquilo/"até 01h30". */
+  var h=facesStripHTML(extra, faceLevel(extra, jornada));
+  var sel=memeDoMomento(extra, jornada);
+  if(sel){ var nv=(jornada==="08:24" ? MEME_NIVEIS_0824 : MEME_NIVEIS)[sel.nivel], m=sel.meme;
     var stats='<div class="meme-stat"><span>Extra atual</span><b>'+fmtMinPlus(extra)+'</b></div>';
-    if(sel.nivel>=2){ var falta=119-extra; stats+='<div class="meme-stat"><span>Falta p/ estourar</span><b>'+(falta>0?falta+' min':'Já estourou')+'</b></div>'; }
+    if(jornada==="08:24"){
+      stats+= sel.nivel>=1
+        ? '<div class="meme-stat"><span>Falta p/ o teto</span><b>'+(80-extra)+' min</b></div>'
+        : '<div class="meme-stat"><span>Teto da 08h24</span><b>01h20</b></div>';
+    } else if(sel.nivel>=2){ var falta=119-extra; stats+='<div class="meme-stat"><span>Falta p/ estourar</span><b>'+(falta>0?falta+' min':'Já estourou')+'</b></div>'; }
     h+='<div class="meme" style="background:'+nv.cor+'">'
       +'<div class="meme-flex"><img class="meme-img" src="'+m.img+'" alt="'+esc(m.alt)+'">'
       +'<div class="meme-txt"><div class="meme-title">'+esc(m.frase)+'</div>'
@@ -4722,9 +4887,9 @@ function refreshMetaUI(){
   var inp=$("cfg-meta");
   if(inp && document.activeElement!==inp) inp.value=toTime(m);
   var atual=$("cfg-meta-atual");
-  if(atual) atual.textContent="Sua meta atual: "+fmtMin(m)+" de horas extras por dia. O limite continua 01h59.";
+  if(atual) atual.textContent="Sua meta atual: "+fmtMin(m)+" de horas extras por dia na jornada 07h20 (limite de 01h59). Na jornada 08h24, o máximo é 01h20 de extra por dia.";
   var adm=$("adm-meta-val"); if(adm) adm.textContent=fmtMin(m);
-  var bl=$("btn-lem-alertas"); if(bl) bl.textContent="Agendar alertas 01h30 · "+fmtMin(m)+" · 01h59";
+  var bl=$("btn-lem-alertas"); if(bl){ var limBl=extraLimites(typeof lemJornada!=="undefined" ? lemJornada : "07:20"); bl.textContent="Agendar alertas "+fmtMin(limBl.teto?60:90)+" · "+fmtMin(limBl.meta)+" · "+fmtMin(limBl.limite); }
 }
 function saveMetaFromConfig(){
   var inp=$("cfg-meta"); if(!inp) return;
@@ -4736,6 +4901,7 @@ function saveMetaFromConfig(){
   msg($("cfg-meta-msg"),"Meta salva ✓ Sua meta agora é "+fmtMin(mins)+" de horas extras por dia — a calculadora de jornada já está usando ela.","ok");
   try{ renderSim(); }catch(e){}
   try{ liveCalc(); }catch(e){}
+  try{ renderLemSimPreview(); }catch(e){}
 }
 function renderDashboard(){
   refreshMetaUI();
@@ -4805,6 +4971,7 @@ function renderRegCafeAlert(pts){
 }
 function liveCalc(){
   syncTimeStates();
+  var jh=$("jornada-hint"); if(jh) jh.textContent=jornadaHintTexto(state.jornada);
   var pts=getPoints();
   renderRegCafeAlert(pts);
   var filled=pts.filter(Boolean).length;
@@ -4818,27 +4985,29 @@ function liveCalc(){
     resBox.innerHTML='<p class="muted" style="margin:0">'+hint+'</p>';
   }
   if(filled<2){ resetExtra("Preencha todos os horários para ver o total trabalhado aqui."); return; }
-  if(pts.some(function(v){return !v;})){ resetExtra("Falta preencher horário(s) para a soma ficar completa."); return; }
+  if(pts.some(function(v){return !v;})){
+    resetExtra("Falta preencher horário(s) para a soma ficar completa.");
+    var parciais=periodosParciaisHTML(pts);
+    if(parciais) resBox.innerHTML='<p class="muted" style="margin:0 0 8px">Falta preencher horário(s) para a soma ficar completa. O que já dá para somar:</p>'+parciais;
+    return;
+  }
   var fake={tipo:"trabalho",jornada:state.jornada,pontos:pts};
   var c=computeDay(fake); if(!c){ resetExtra("Preencha todos os horários para ver o total trabalhado aqui."); return; }
-  facesBox.innerHTML=facesHTML(c.extra);
+  facesBox.innerHTML=facesHTML(c.extra, state.jornada);
+  var limReg=extraLimites(state.jornada);
   if(valEl){
     valEl.textContent = c.extra>0 ? fmtMinPlus(c.extra) : "00h00";
-    valEl.classList.toggle("over", c.extra>=120);
+    valEl.classList.toggle("over", c.extra>limReg.limite);
   }
   if(msgEl){
-    msgEl.textContent = c.extra>0 ? "Você está acumulando horas extras hoje."
+    msgEl.textContent = c.extra>limReg.limite ? (limReg.teto ? "Passou do teto de 01h20 da jornada 08h24." : "Passou do limite de 01h59.")
+      : c.extra>0 ? "Você está acumulando horas extras hoje."
       : (c.extra===0 ? "Jornada completa — sem horas extras hoje." : "Jornada ainda não atingida — faltam "+fmtMin(-c.extra)+" para completar.");
   }
-  if(alertEl){
-    if(c.extra>getMetaMin() && c.extra<120){
-      alertEl.innerHTML='<div class="alert warn">⚠️ <b>Você está quase estourando!</b><br>Extra atual: <b>'+fmtMinPlus(c.extra)+'</b>. Faltam <b>'+(119-c.extra)+' minutos</b> para atingir o limite de 01h59.</div>';
-    } else if(c.extra>=120){
-      alertEl.innerHTML='<div class="alert err">🚨 <b>Estourou!</b><br>Extra atual: <b>'+fmtMinPlus(c.extra)+'</b> — passou <b>'+fmtMin(c.extra-119)+'</b> do limite de 01h59.</div>';
-    } else alertEl.innerHTML="";
-  }
+  if(alertEl) alertEl.innerHTML=alertaExtraHTML(c, state.jornada);
   resBox.innerHTML='<div class="result-big" style="font-size:32px">'+fmtMin(c.effective)+'</div>'
     +'<p class="muted" style="text-align:center;margin:4px 0 12px">Tempo total trabalhado, descontados os intervalos conforme as regras da jornada.</p>'
+    +periodosHTML(c)
     +'<div class="list-item"><span>Horas extras do dia</span><b>'+fmtMinPlus(c.extra)+'</b></div>'
     +'<div class="list-item"><span>Hora extra com desconto da empresa do café</span><b>'+fmtMinPlus(c.extraSemExcedente)+'</b></div>'
     +'<div class="list-item"><span>Hora extra sem desconto da empresa do café</span><b>'+fmtMinPlus(c.extraComExcedente)+'</b></div>'
@@ -4984,38 +5153,48 @@ function renderAlmoco(){
 var SIM_IDS=["sim-in","sim-coffee-out","sim-coffee-in","sim-lunch-out","sim-lunch-in","sim-out"];
 function renderSim(){
   syncTimeStates();
+  var cjh=$("calc-jornada-hint"); if(cjh) cjh.textContent=jornadaHintTexto(state.calcJornada);
   var facesBox=$("sim-faces"), resBox=$("sim-result"); if(!facesBox||!resBox) return;
   var pts=SIM_IDS.map(function(id){ var v=$(id).value; return isTimeStr(v)?v:""; });
   var filled=pts.filter(Boolean).length;
   if(filled===0){ facesBox.innerHTML=""; resBox.innerHTML='<p class="muted" style="text-align:center;margin-top:12px">Preencha os horários acima para simular o seu dia.</p>'; return; }
-  if(pts.some(function(v){ return !v; })){ facesBox.innerHTML=facesHTML(null); resBox.innerHTML='<p class="muted" style="text-align:center">Falta(m) '+(6-filled)+' horário(s) para a simulação ficar completa.</p>'; return; }
+  if(pts.some(function(v){ return !v; })){
+    facesBox.innerHTML=facesHTML(null);
+    var parciaisSim=periodosParciaisHTML(pts);
+    resBox.innerHTML='<p class="muted" style="text-align:center">Falta(m) '+(6-filled)+' horário(s) para a simulação ficar completa.</p>'
+      +(parciaisSim ? '<p class="muted" style="margin:10px 0 4px">O que já dá para somar:</p>'+parciaisSim : "");
+    return;
+  }
   var c=computeDay({tipo:"trabalho",jornada:state.calcJornada,pontos:pts});
   if(!c){ facesBox.innerHTML=""; resBox.innerHTML=""; return; }
-  facesBox.innerHTML=facesHTML(c.extra);
+  facesBox.innerHTML=facesHTML(c.extra, state.calcJornada);
   var target=state.calcJornada==="08:24"?504:440;
   var entry=toMin(pts[0]);
-  var metaMin=getMetaMin();
+  var limSim=extraLimites(state.calcJornada);
+  var metaMin=limSim.meta;
   var exitMeta=entry+c.lunch+c.coffeeExtra+target+metaMin;
-  var exitLimit=entry+c.lunch+c.coffeeExtra+target+119;
+  var exitLimit=entry+c.lunch+c.coffeeExtra+target+limSim.limite;
   var headline = c.extra>=0
     ? 'Saindo às <b>'+pts[5]+'</b>, você vai fazer <b>'+fmtMin(c.extra)+'</b> de horas extras.'
     : 'Saindo às <b>'+pts[5]+'</b>, ainda vão faltar <b>'+fmtMin(-c.extra)+'</b> para completar a jornada de '+state.calcJornada.replace(":", "h")+'.';
   resBox.innerHTML='<div style="margin-top:12px"><div class="result-big">'+fmtMinPlus(c.extra)+'</div>'
     +'<p class="muted" style="text-align:center;margin:6px 0 10px">'+headline+'</p>'
+    +alertaExtraHTML(c, state.calcJornada)
     +'<div class="list-item"><span>Horas trabalhadas (com os descontos)</span><b>'+fmtMin(c.effective)+'</b></div>'
+    +periodosHTML(c)
     +'<div class="list-item"><span>Hora extra com desconto da empresa do café</span><b>'+fmtMinPlus(c.extraSemExcedente)+'</b></div>'
     +'<div class="list-item"><span>Hora extra sem desconto da empresa do café</span><b>'+fmtMinPlus(c.extraComExcedente)+'</b></div>'
     +'<p class="extra-explica" role="note">A hora extra com desconto é a que a empresa considera, com os 15 min descontados nos dias em que o café passou de 15 min.</p>'
     +'<div class="list-item"><span>Café total'+(c.coffeeExtra>0?' (a mais: '+fmtMin(c.coffeeExtra)+')':'')+'</span><b>'+fmtMin(c.coffee)+'</b></div>'
     +'<div class="list-item"><span>Almoço</span><b>'+fmtMin(c.lunch)+'</b></div>'
-    +'<div class="list-item"><span>Para bater a sua meta de '+fmtMin(metaMin)+', saia às</span><b style="color:var(--meta)">'+toTime(exitMeta)+'</b></div>'
-    +'<div class="list-item"><span>Limite de 01h59 — saia no máximo às</span><b style="color:var(--danger)">'+toTime(exitLimit)+'</b></div>'
+    +'<div class="list-item"><span>'+(limSim.teto ? 'Para bater o teto de 01h20 da jornada 08h24, saia às' : 'Para bater a sua meta de '+fmtMin(metaMin)+', saia às')+'</span><b style="color:var(--meta)">'+toTime(exitMeta)+'</b></div>'
+    +'<div class="list-item"><span>'+(limSim.teto ? 'Teto de 01h20 — saia no máximo às' : 'Limite de 01h59 — saia no máximo às')+'</span><b style="color:var(--danger)">'+toTime(exitLimit)+'</b></div>'
     +'<div class="row" style="margin-top:14px"><button type="button" class="btn secondary" id="btn-alarm-meta">🔔 Ativar alarme para '+toTime(exitMeta)+'</button><button type="button" class="btn secondary" id="btn-alarm-limit">🔔 Ativar alarme para '+toTime(exitLimit)+'</button></div>'
     +'<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13.5px">Ative o alarme da saída que você quer: no horário, o app apita, vibra, mostra o aviso e manda notificação (se você permitir). O alarme toca com o app aberto neste aparelho — aplicativo fechado não recebe alarme neste tipo de app.</p>'
     +'<div id="alarm-status-sim"></div></div>';
   var bm=$("btn-alarm-meta"), bl=$("btn-alarm-limit");
-  if(bm) bm.addEventListener("click",function(){ setAlarm(exitMeta,"Hora de sair — sua meta de "+fmtMin(metaMin)+" de extra batida"); renderSim(); });
-  if(bl) bl.addEventListener("click",function(){ setAlarm(exitLimit,"Hora de sair — limite de 01h59, não passa daí!"); renderSim(); });
+  if(bm) bm.addEventListener("click",function(){ setAlarm(exitMeta, limSim.teto ? "Hora de sair — teto de 01h20 da jornada 08h24 batido" : "Hora de sair — sua meta de "+fmtMin(metaMin)+" de extra batida"); renderSim(); });
+  if(bl) bl.addEventListener("click",function(){ setAlarm(exitLimit, limSim.teto ? "Hora de sair — teto de 01h20 da jornada 08h24, não passa daí!" : "Hora de sair — limite de 01h59, não passa daí!"); renderSim(); });
   renderAlarmStatus($("alarm-status-sim"));
 }
 
@@ -5206,8 +5385,9 @@ function calDayClick(iso){
     var labels=(rec.pontos&&rec.pontos.length===4)?POINT_LABELS_4:POINT_LABELS_6;
     var timesHTML=(rec.pontos||[]).map(function(v,i){ return '<div class="day-time"><small>'+esc(labels[i]||("Ponto "+(i+1)))+'</small><b>'+esc(v)+'</b></div>'; }).join("");
     var cafeAlertHTML = (c&&c.coffeeOver) ? '<div class="alert warn cafe-desconto-alert" role="note">☕ <b>Café extrapolado — os 15 min serão descontados deste dia.</b> Café de '+fmtMin(c.coffee)+', ou seja, '+fmtMin(c.coffeeExtra)+' além dos 15 min. É por isso que a hora extra com desconto da empresa é menor neste dia.</div>' : '';
-    var metricsHTML = c ? '<div class="day-section"><div class="day-section-title">Resumo do dia</div>'+cafeAlertHTML+'<div class="day-metrics">'
+    var metricsHTML = c ? '<div class="day-section"><div class="day-section-title">Resumo do dia</div>'+cafeAlertHTML+alertaExtraHTML(c, rec.jornada)+'<div class="day-metrics">'
       +'<div class="day-metric"><span>Total trabalhado (efetivo)</span><b>'+fmtMin(c.effective)+'</b></div>'
+      +periodosHTML(c, "day-metric")
       +'<div class="day-metric"><span>Horas extras</span><b>'+fmtMinPlus(c.extra)+'</b></div>'
       +'<div class="day-metric"><span>Hora extra com desconto da empresa do café</span><b>'+fmtMinPlus(c.extraSemExcedente)+'</b></div>'
       +'<div class="day-metric"><span>Hora extra sem desconto da empresa do café</span><b>'+fmtMinPlus(c.extraComExcedente)+'</b></div>'
@@ -5952,10 +6132,10 @@ document.addEventListener("DOMContentLoaded", async function(){
   if(bLemAlertas) bLemAlertas.addEventListener("click", function(){
     var t=lemSimTimes();
     if(!t){ msg($("lem-msg"),"Preencha a entrada (e o tempo de almoço) para calcular os alertas de saída.","err"); return; }
-    var ok1=addDemoReminder(t.a90, "Você chegou a 01h30 de hora extra", true);
-    var ok2=addDemoReminder(t.meta, "Sua meta de "+fmtMin(getMetaMin())+" de extra batida — hora de sair", true);
-    var ok3=addDemoReminder(t.lim, "Limite de 01h59! Saia agora para não estourar o ponto", true);
-    if(ok1||ok2||ok3) msg($("lem-msg"),"🔔 Alertas agendados: 01h30 às "+toTime(t.a90)+", sua meta "+fmtMin(getMetaMin())+" às "+toTime(t.meta)+" e limite 01h59 às "+toTime(t.lim)+". Os que já passaram hoje foram pulados.","ok");
+    var ok1=addDemoReminder(t.a90, "Você chegou a "+fmtMin(t.alertaMin)+" de hora extra", true);
+    var ok2=addDemoReminder(t.meta, t.teto ? "Teto de 01h20 da jornada 08h24 batido — hora de sair" : "Sua meta de "+fmtMin(t.metaMin)+" de extra batida — hora de sair", true);
+    var ok3=addDemoReminder(t.lim, t.teto ? "Teto de 01h20 da jornada 08h24! Saia agora para não passar do máximo" : "Limite de 01h59! Saia agora para não estourar o ponto", true);
+    if(ok1||ok2||ok3) msg($("lem-msg"),"🔔 Alertas agendados: "+fmtMin(t.alertaMin)+" às "+toTime(t.a90)+", "+(t.teto ? "teto 01h20" : "sua meta "+fmtMin(t.metaMin))+" às "+toTime(t.meta)+" e "+(t.teto ? "teto 01h20" : "limite 01h59")+" às "+toTime(t.lim)+". Os que já passaram hoje foram pulados.","ok");
     else msg($("lem-msg"),"Todos esses horários já passaram hoje — os alertas valem para horários que ainda vão chegar.","err");
     renderLembretes();
   });
@@ -5963,7 +6143,7 @@ document.addEventListener("DOMContentLoaded", async function(){
   if(bLemSaida) bLemSaida.addEventListener("click", function(){
     var t=lemSimTimes();
     if(!t){ msg($("lem-msg"),"Preencha a entrada (e o tempo de almoço) para calcular a saída da meta.","err"); return; }
-    addDemoReminder(t.meta, "Hora de sair — sua meta de "+fmtMin(getMetaMin())+" de extra batida");
+    addDemoReminder(t.meta, t.teto ? "Hora de sair — teto de 01h20 da jornada 08h24 batido" : "Hora de sair — sua meta de "+fmtMin(t.metaMin)+" de extra batida");
   });
   var gAddFolga=$("btn-gest-add-folga"); if(gAddFolga) gAddFolga.addEventListener("click", gestAddFolga);
   var gExp=$("btn-gest-export"); if(gExp) gExp.addEventListener("click", gestExportCSV);
