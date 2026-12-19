@@ -281,6 +281,20 @@ input.time-in.invalid{border-color:var(--danger);box-shadow:0 0 0 4px rgba(239,6
 .extra-msg{color:var(--muted);font-size:14px;margin:0}
 .extra-card .faces{margin:14px 0 2px}
 .extra-card .alert{text-align:left;margin:12px 0 0}
+/* Saídas previstas: aparecem assim que a entrada é colocada, mesmo sem
+   horário de saída — sem extra, com extra (meta/teto) e o limite. */
+.saidas-box{margin-top:14px;background:linear-gradient(160deg,#1B2E52,#12233F);border:1.5px solid #3A5A8C;border-radius:14px;padding:13px 14px 11px}
+.saidas-title{font-family:Sora,sans-serif;font-size:14.5px;font-weight:800;line-height:1.3}
+.saidas-title small{display:block;font-family:Manrope,sans-serif;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.saida-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.saida-row:last-of-type{border-bottom:0}
+.saida-row span{font-size:14px;font-weight:700;color:#D6E4F8;line-height:1.35}
+.saida-row b{font-family:Sora,sans-serif;font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.saida-row.sem b{color:#4ade80}
+.saida-row.com b{color:#c4b5fd}
+.saida-row.limite b{color:#fca5a5}
+.saidas-note{margin:9px 0 2px;font-size:12.5px;line-height:1.5;color:var(--muted);font-weight:600}
+.saidas-box .alert{margin:10px 0 2px;text-align:left}
 /* Calculadoras em cartões expansíveis (acordeão) */
 .acc-head{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;text-align:left;cursor:pointer;padding:2px 0;color:var(--ink)}
 .acc-ico{width:44px;height:44px;border-radius:13px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
@@ -903,6 +917,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
           <div class="blk-label">Bloco 2 · Horários do dia</div>
           <div id="times-box"></div>
           <div id="reg-cafe-alert" aria-live="polite"></div>
+          <div id="reg-saidas" aria-live="polite"></div>
         </div>
         <div class="card extra-card">
           <div class="extra-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>HORAS EXTRAS DO DIA</div>
@@ -960,7 +975,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
         <div class="acc-body" id="acc-jornada-body">
           <div class="acc-inner">
             <div class="acc-content">
-              <p class="muted" style="margin:0 0 4px">Preencha os horários e a hora que você quer sair. Aparece na hora quantas horas extras você vai fazer — com as carinhas. Não guarda nada.</p>
+              <p class="muted" style="margin:0 0 4px">Preencha a entrada, o café e o almoço — já aparece a que horas você pode sair <b>sem hora extra</b> e <b>com hora extra</b>, mesmo sem colocar a saída. O campo “Quero sair às” é só para simular uma saída e ver as carinhas. Não guarda nada.</p>
               <label>Jornada do dia</label>
               <div class="seg" id="seg-calc-jornada">
                 <button data-j="07:20" class="on">07h20</button>
@@ -975,6 +990,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
                 <div><label style="margin-top:0" for="sim-lunch-in">Volta almoço</label><input type="text" class="time-in" id="sim-lunch-in" inputmode="numeric" autocomplete="off" placeholder="–:–"></div>
                 <div><label style="margin-top:0" for="sim-out">Quero sair às</label><input type="text" class="time-in" id="sim-out" inputmode="numeric" autocomplete="off" placeholder="–:–"></div>
               </div>
+              <div id="sim-saidas" aria-live="polite"></div>
               <div id="sim-faces"></div>
               <div id="sim-result"></div>
             </div>
@@ -3863,6 +3879,79 @@ function alertaExtraHTML(c, jornada){
   }
   return "";
 }
+/* Saídas previstas SEM precisar do horário de saída: assim que a entrada
+   é colocada, já dá para saber a que horas sair sem hora extra (só
+   completando a jornada), com hora extra (meta na 07h20 · teto de 01h20
+   na 08h24) e no limite (01h59 na 07h20). A conta é a mesma do motor:
+   entrada + jornada + extra + almoço + excedente do café (só o que passa
+   de 15 min). O que ainda não foi colocado entra como suposição avisada
+   na tela: café dentro dos 15 min e almoço mínimo de 01h10 — quando a
+   pessoa preenche café/almoço de verdade, as saídas se ajustam sozinhas.
+   Domingo (4 pontos) não tem almoço. Devolve null sem entrada. */
+var ALMOCO_MINIMO = 70;
+function saidasPrevistas(pts, jornada){
+  if(!pts || !isTimeStr(pts[0]||"")) return null;
+  var dom = pts.length===4;
+  /* Desenrola a virada de dia só entre os pontos já preenchidos. */
+  var rel={}, prev=null;
+  for(var i=0;i<pts.length;i++){
+    if(!isTimeStr(pts[i]||"")) continue;
+    var v=toMin(pts[i]);
+    if(prev!==null){ while(v<prev) v+=1440; }
+    rel[i]=v; prev=v;
+  }
+  var cafeSuposto = !(rel[1]!==undefined && rel[2]!==undefined);
+  var cafe = cafeSuposto ? 15 : rel[2]-rel[1];
+  var cafeExcedente = Math.max(0, cafe-15);
+  var almoco, almocoSuposto=false, voltaAlmoco=null;
+  if(dom){ almoco=0; }
+  else if(rel[3]!==undefined && rel[4]!==undefined){ almoco=rel[4]-rel[3]; voltaAlmoco=rel[4]; }
+  else{
+    almoco=ALMOCO_MINIMO; almocoSuposto=true;
+    if(rel[3]!==undefined) voltaAlmoco=rel[3]+ALMOCO_MINIMO;
+    else if(rel[4]!==undefined) voltaAlmoco=rel[4];
+  }
+  var target = jornada==="08:24" ? 504 : 440;
+  var lim = extraLimites(jornada);
+  var base = rel[0] + target + almoco + cafeExcedente;
+  var sem = base, com = base+lim.meta, limite = base+lim.limite;
+  /* Trecho seguido depois do almoço na saída mais tarde mostrada
+     (limite na 07h20 · teto na 08h24): não pode passar de 6h seguidas. */
+  var depoisLimite = (!dom && voltaAlmoco!==null) ? limite-voltaAlmoco : null;
+  return { sem:sem, com:com, limite:limite, meta:lim.meta, limiteExtra:lim.limite, teto:lim.teto,
+    cafe:cafe, cafeExcedente:cafeExcedente, cafeSuposto:cafeSuposto,
+    almoco:almoco, almocoSuposto:almocoSuposto, voltaAlmoco:voltaAlmoco,
+    depoisLimite:depoisLimite, passa6h: depoisLimite!==null && depoisLimite>360, domingo:dom };
+}
+function saidasPrevistasHTML(pts, jornada){
+  var p=saidasPrevistas(pts, jornada);
+  if(!p){
+    var algum=(pts||[]).some(function(v){ return isTimeStr(v||""); });
+    return algum ? '<p class="muted" style="margin:12px 0 0;font-weight:700">⏰ Coloque a <b>entrada</b> que já aparece aqui a que horas você pode sair sem hora extra e com hora extra.</p>' : "";
+  }
+  var h='<div class="saidas-box"><div class="saidas-title">⏰ Saídas previstas'
+    +'<small>Mesmo sem preencher o horário de saída, com os horários que você já colocou:</small></div>'
+    +'<div class="saida-row sem"><span>Sair sem hora extra</span><b>'+toTime(p.sem)+'</b></div>';
+  if(p.teto){
+    h+='<div class="saida-row limite"><span>Sair com hora extra · teto de 01h20 (máximo da 08h24)</span><b>'+toTime(p.com)+'</b></div>';
+  }else{
+    h+='<div class="saida-row com"><span>Sair com hora extra · meta de '+fmtMin(p.meta)+'</span><b>'+toTime(p.com)+'</b></div>'
+      +'<div class="saida-row limite"><span>Limite de 01h59 · sair no máximo às</span><b>'+toTime(p.limite)+'</b></div>';
+  }
+  var suposicoes=[];
+  if(p.cafeSuposto) suposicoes.push("café dentro dos 15 min");
+  if(p.almocoSuposto) suposicoes.push("almoço mínimo de 01h10"+(p.voltaAlmoco!==null && isTimeStr(pts[3]||"") && !isTimeStr(pts[4]||"") ? " (volta prevista às "+toTime(p.voltaAlmoco)+")" : ""));
+  if(suposicoes.length){
+    h+='<p class="saidas-note">Conta com '+suposicoes.join(" e ")+' — quando você preencher '+(p.cafeSuposto&&p.almocoSuposto?"o café e o almoço":p.cafeSuposto?"o café":"a volta do almoço")+' de verdade, as saídas se ajustam sozinhas.</p>';
+  }
+  if(p.cafeExcedente>0){
+    h+='<p class="saidas-note">☕ Café de '+fmtMin(p.cafe)+': o excedente de '+fmtMin(p.cafeExcedente)+' já está na conta dessas saídas. Pela regra da empresa, os 15 min inteiros também descontam — para compensar isso também, some 15 min.</p>';
+  }
+  if(p.passa6h){
+    h+='<div class="alert warn">⚠️ <b>Passa de 6h seguidas depois do almoço:</b> saindo '+(p.teto?"no teto":"no limite")+' às <b>'+toTime(p.limite)+'</b>, seriam <b>'+fmtMin(p.depoisLimite)+' seguidas</b> desde a volta do almoço ('+toTime(p.voltaAlmoco)+'). Para respeitar as 6h, sair até <b>'+toTime(p.voltaAlmoco+360)+'</b>.</div>';
+  }
+  return h+'</div>';
+}
 var MOTOR_CFG = {
   cafeIncluido: 15,
   meta: 110,
@@ -3983,6 +4072,14 @@ var Motor = {
     chk("08h24: cartão de 01h15 diz Quase/perto do teto, sem tranquilo nem 01h30", (function(){ var h=facesHTML(75,"08:24"); return (h.indexOf("Quase estourando")>=0 && h.indexOf("teto de 01h20")>=0 && h.indexOf("Situação tranquila")<0 && h.indexOf("01h30")<0 && h.indexOf("01h59")<0) ? "ok" : "falhou"; })(), "ok");
     chk("08h24: cartão de 01h20 diz teto atingido", (function(){ var h=facesHTML(80,"08:24"); return (h.indexOf("Teto de 01h20 atingido")>=0 && h.indexOf("01h30")<0) ? "ok" : "falhou"; })(), "ok");
     chk("08h24: cartão de 01h21 diz que estourou o teto", (function(){ var h=facesHTML(81,"08:24"); return h.indexOf("Estourou o teto de 01h20")>=0 ? "ok" : "falhou"; })(), "ok");
+    chk("Saídas previstas 08h24 sem saída: sem extra 16:54, teto 01h20 às 18:14", (function(){ var p=saidasPrevistas(["07:00","07:56","08:11","10:50","12:20",""],"08:24"); return toTime(p.sem)+"/"+toTime(p.com); })(), "16:54/18:14");
+    chk("Saídas previstas 07h20 sem saída: sem extra 15:30, meta 01h50 às 17:20, limite 01h59 às 17:29", (function(){ var p=saidasPrevistas(["07:00","09:30","09:45","11:30","12:40",""],"07:20"); return toTime(p.sem)+"/"+toTime(p.com)+"/"+toTime(p.limite); })(), "15:30/17:20/17:29");
+    chk("Saídas previstas sem volta do almoço: conta almoço mínimo de 01h10", (function(){ var p=saidasPrevistas(["07:00","07:56","08:11","10:50","",""],"08:24"); return toTime(p.sem)+"/"+toTime(p.com)+"/"+String(p.almocoSuposto); })(), "16:34/17:54/true");
+    chk("Saídas previstas respeitam o excedente do café (café de 25 min empurra 10 min)", (function(){ var p=saidasPrevistas(["07:00","09:00","09:25","11:30","12:40",""],"07:20"); return toTime(p.sem); })(), "15:40");
+    chk("Saídas previstas só com a entrada: supõe café de 15 min e almoço mínimo", (function(){ var p=saidasPrevistas(["07:00","","","","",""],"07:20"); return toTime(p.sem)+"/"+String(p.cafeSuposto)+"/"+String(p.almocoSuposto); })(), "15:30/true/true");
+    chk("Saídas previstas avisam mais de 6h seguidas depois do almoço", (function(){ var p=saidasPrevistas(["07:00","07:56","08:11","09:00","10:10",""],"07:20"); return String(p.passa6h)+"/"+fmtMin(p.depoisLimite); })(), "true/07h19");
+    chk("Saídas previstas do exemplo 08h24 não passam de 6h depois do almoço (05h54)", (function(){ var p=saidasPrevistas(["07:00","07:56","08:11","10:50","12:20",""],"08:24"); return String(p.passa6h)+"/"+fmtMin(p.depoisLimite); })(), "false/05h54");
+    chk("Saídas previstas sem entrada ficam vazias", String(saidasPrevistas(["","09:30","09:45","11:30","12:40",""],"07:20")), "null");
     chk("Memes: banco tem 20 frases por nível (100 no total)", MEMES.map(function(l){ return l.length; }).join(","), "20,20,20,20,20");
     chk("Memes: sorteio evita os últimos memes mostrados", (function(){ var mem={hist:MEMES[0].slice(0,15).map(function(m){ return m.id; }),nivel:0,id:null}; var esc=sortearMeme(0,mem); return MEMES[0].slice(15).some(function(m){ return m.id===esc.id; }) ? "ok" : "falhou"; })(), "ok");
     chk("Memes: meme fica estável enquanto o nível não muda", (function(){ memeMemoria.__teste={hist:[],nivel:-1,id:null}; var antes=memePessoa; memePessoa=function(){ return "__teste"; }; var a=memeDoMomento(50), b=memeDoMomento(80); memePessoa=antes; delete memeMemoria.__teste; return (a && b && a.meme.id===b.meme.id) ? "ok" : "falhou"; })(), "ok");
@@ -4974,6 +5071,7 @@ function liveCalc(){
   var jh=$("jornada-hint"); if(jh) jh.textContent=jornadaHintTexto(state.jornada);
   var pts=getPoints();
   renderRegCafeAlert(pts);
+  var saidasBox=$("reg-saidas"); if(saidasBox) saidasBox.innerHTML=saidasPrevistasHTML(pts, state.jornada);
   var filled=pts.filter(Boolean).length;
   var facesBox=$("live-faces"), resBox=$("live-result");
   var valEl=$("live-extra-value"), msgEl=$("live-extra-msg"), alertEl=$("live-alert");
@@ -4984,11 +5082,19 @@ function liveCalc(){
     facesBox.innerHTML=facesStripHTML(null);
     resBox.innerHTML='<p class="muted" style="margin:0">'+hint+'</p>';
   }
-  if(filled<2){ resetExtra("Preencha todos os horários para ver o total trabalhado aqui."); return; }
+  if(filled<2){
+    resetExtra(isTimeStr(pts[0]||"") ? "As saídas previstas já estão logo acima 👆 — preencha o restante do dia para ver o total trabalhado aqui." : "Preencha todos os horários para ver o total trabalhado aqui.");
+    if(msgEl && isTimeStr(pts[0]||"")) msgEl.textContent="Veja logo acima a que horas sair sem hora extra e com hora extra 👆";
+    return;
+  }
   if(pts.some(function(v){return !v;})){
-    resetExtra("Falta preencher horário(s) para a soma ficar completa.");
+    var soFaltaSaida = pts.slice(0,-1).every(Boolean) && !pts[pts.length-1];
+    resetExtra(soFaltaSaida
+      ? "As saídas previstas estão logo acima 👆 — preencha a saída quando ela acontecer para fechar a soma do dia."
+      : "Falta preencher horário(s) para a soma ficar completa.");
+    if(msgEl && isTimeStr(pts[0]||"")) msgEl.textContent="Veja logo acima a que horas sair sem hora extra e com hora extra 👆";
     var parciais=periodosParciaisHTML(pts);
-    if(parciais) resBox.innerHTML='<p class="muted" style="margin:0 0 8px">Falta preencher horário(s) para a soma ficar completa. O que já dá para somar:</p>'+parciais;
+    if(parciais) resBox.innerHTML='<p class="muted" style="margin:0 0 8px">'+(soFaltaSaida?"O que já dá para somar:":"Falta preencher horário(s) para a soma ficar completa. O que já dá para somar:")+'</p>'+parciais;
     return;
   }
   var fake={tipo:"trabalho",jornada:state.jornada,pontos:pts};
@@ -5157,11 +5263,15 @@ function renderSim(){
   var facesBox=$("sim-faces"), resBox=$("sim-result"); if(!facesBox||!resBox) return;
   var pts=SIM_IDS.map(function(id){ var v=$(id).value; return isTimeStr(v)?v:""; });
   var filled=pts.filter(Boolean).length;
+  var simSaidas=$("sim-saidas"); if(simSaidas) simSaidas.innerHTML=saidasPrevistasHTML(pts, state.calcJornada);
   if(filled===0){ facesBox.innerHTML=""; resBox.innerHTML='<p class="muted" style="text-align:center;margin-top:12px">Preencha os horários acima para simular o seu dia.</p>'; return; }
   if(pts.some(function(v){ return !v; })){
     facesBox.innerHTML=facesHTML(null);
     var parciaisSim=periodosParciaisHTML(pts);
-    resBox.innerHTML='<p class="muted" style="text-align:center">Falta(m) '+(6-filled)+' horário(s) para a simulação ficar completa.</p>'
+    var soFaltaSaidaSim = pts.slice(0,5).every(Boolean) && !pts[5];
+    resBox.innerHTML='<p class="muted" style="text-align:center">'+(soFaltaSaidaSim
+      ? "As saídas previstas estão logo acima 👆 — preencha “Quero sair às” só se quiser simular uma saída específica e ver as carinhas."
+      : "Falta(m) "+(6-filled)+" horário(s) para a simulação ficar completa — as saídas previstas acima já vão se ajustando.")+'</p>'
       +(parciaisSim ? '<p class="muted" style="margin:10px 0 4px">O que já dá para somar:</p>'+parciaisSim : "");
     return;
   }
@@ -5187,8 +5297,6 @@ function renderSim(){
     +'<p class="extra-explica" role="note">A hora extra com desconto é a que a empresa considera, com os 15 min descontados nos dias em que o café passou de 15 min.</p>'
     +'<div class="list-item"><span>Café total'+(c.coffeeExtra>0?' (a mais: '+fmtMin(c.coffeeExtra)+')':'')+'</span><b>'+fmtMin(c.coffee)+'</b></div>'
     +'<div class="list-item"><span>Almoço</span><b>'+fmtMin(c.lunch)+'</b></div>'
-    +'<div class="list-item"><span>'+(limSim.teto ? 'Para bater o teto de 01h20 da jornada 08h24, saia às' : 'Para bater a sua meta de '+fmtMin(metaMin)+', saia às')+'</span><b style="color:var(--meta)">'+toTime(exitMeta)+'</b></div>'
-    +'<div class="list-item"><span>'+(limSim.teto ? 'Teto de 01h20 — saia no máximo às' : 'Limite de 01h59 — saia no máximo às')+'</span><b style="color:var(--danger)">'+toTime(exitLimit)+'</b></div>'
     +'<div class="row" style="margin-top:14px"><button type="button" class="btn secondary" id="btn-alarm-meta">🔔 Ativar alarme para '+toTime(exitMeta)+'</button><button type="button" class="btn secondary" id="btn-alarm-limit">🔔 Ativar alarme para '+toTime(exitLimit)+'</button></div>'
     +'<p class="muted" style="text-align:center;margin:8px 0 0;font-size:13.5px">Ative o alarme da saída que você quer: no horário, o app apita, vibra, mostra o aviso e manda notificação (se você permitir). O alarme toca com o app aberto neste aparelho — aplicativo fechado não recebe alarme neste tipo de app.</p>'
     +'<div id="alarm-status-sim"></div></div>';
