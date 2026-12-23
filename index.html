@@ -837,17 +837,14 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
         <div class="lem-sec">
           <h4>🚪 Saída calculada e alertas de extra</h4>
           <label style="margin-top:6px">Jornada do dia</label>
-          <div class="seg" id="seg-lem-jornada">
-            <button data-j="07:20" class="on">07h20</button>
-            <button data-j="08:24">08h24</button>
-          </div>
+          <p style="margin:0;font-weight:800">08h24 <span class="muted" style="font-weight:700">· fixa desde 16/12/2026</span></p>
           <div class="times" style="margin-top:14px">
             <div><label style="margin-top:0" for="lem-sim-in">Entrada</label><input type="text" class="time-in" id="lem-sim-in" inputmode="numeric" autocomplete="off" placeholder="–:–"></div>
             <div><label style="margin-top:0" for="lem-sim-alm">Tempo de almoço</label><input type="text" class="time-in" id="lem-sim-alm" inputmode="numeric" autocomplete="off" placeholder="–:–" value="01:10"></div>
           </div>
           <div id="lem-sim-out"></div>
           <div class="mini-row">
-            <button type="button" class="btn secondary" id="btn-lem-alertas">Agendar alertas 01h30 · 01h50 · 01h59</button>
+            <button type="button" class="btn secondary" id="btn-lem-alertas">Agendar alertas 01h00 · 01h20 · 01h20</button>
             <button type="button" class="btn secondary" id="btn-lem-saida">Agendar só a saída da meta</button>
           </div>
         </div>
@@ -905,10 +902,16 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
           <div class="blk-label">Bloco 1 · Jornada do dia</div>
           <label for="reg-date" style="margin-top:0">Dia</label>
           <input type="date" id="reg-date">
-          <label>Jornada</label>
-          <div class="seg" id="seg-jornada">
-            <button data-j="07:20" class="on">07h20</button>
-            <button data-j="08:24">08h24</button>
+          <div id="jornada-chooser">
+            <label>Jornada</label>
+            <div class="seg" id="seg-jornada">
+              <button data-j="07:20">07h20</button>
+              <button data-j="08:24" class="on">08h24</button>
+            </div>
+          </div>
+          <div id="jornada-fixa" class="hidden">
+            <label>Jornada</label>
+            <p style="margin:0;font-weight:800">08h24 <span class="muted" style="font-weight:700">· fixa desde 16/12/2026, sem precisar escolher</span></p>
           </div>
           <p class="muted" id="points-hint" style="margin:10px 0 0">Dia normal: 6 pontos. Domingo muda sozinho para 4 pontos, sem almoço.</p>
           <p class="muted" id="jornada-hint" style="margin:6px 0 0;font-weight:700"></p>
@@ -977,10 +980,7 @@ details.adm-group .adm-group-body>.card:last-child{margin-bottom:0}
             <div class="acc-content">
               <p class="muted" style="margin:0 0 4px">Preencha a entrada, o café e o almoço — já aparece a que horas você pode sair <b>sem hora extra</b> e <b>com hora extra</b>, mesmo sem colocar a saída. O campo “Quero sair às” é só para simular uma saída e ver as carinhas. Não guarda nada.</p>
               <label>Jornada do dia</label>
-              <div class="seg" id="seg-calc-jornada">
-                <button data-j="07:20" class="on">07h20</button>
-                <button data-j="08:24">08h24</button>
-              </div>
+              <p style="margin:0;font-weight:800">08h24 <span class="muted" style="font-weight:700">· fixa desde 16/12/2026, sem precisar escolher</span></p>
               <p class="muted" id="calc-jornada-hint" style="margin:8px 0 0;font-weight:700"></p>
               <div class="times" style="margin-top:16px">
                 <div><label style="margin-top:0" for="sim-in">Entrada</label><input type="text" class="time-in" id="sim-in" inputmode="numeric" autocomplete="off" placeholder="–:–"></div>
@@ -1858,7 +1858,13 @@ var MONTH_NAMES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho"
 var POINT_LABELS_6 = ["Entrada","Saída café","Volta café","Saída almoço","Volta almoço","Saída"];
 var POINT_LABELS_4 = ["Entrada","Saída café","Volta café","Saída"];
 
-var state = { user:null, token:null, records:[], serverRecords:[], tipo:"trabalho", jornada:"07:20", calcJornada:"07:20", calCursor:new Date(), editingDate:null, demo:false, demoRole:null };
+/* A partir de 16/12/2026 a jornada é 08h24 FIXA: para registros dessa data
+   em diante (e na calculadora) o app não pergunta mais se é 07h20 ou 08h24 —
+   assume 08h24 direto. A escolha só continua aparecendo ao registrar ou
+   editar um dia ANTES de 16/12/2026, quando as duas jornadas existiam. */
+var JORNADA_FIXA_DESDE = "2026-12-16";
+function jornadaFixaDesde(iso){ return !!iso && iso>=JORNADA_FIXA_DESDE; }
+var state = { user:null, token:null, records:[], serverRecords:[], tipo:"trabalho", jornada:"08:24", calcJornada:"08:24", calCursor:new Date(), editingDate:null, demo:false, demoRole:null };
 var savingRecord = false;
 
 function $(id){ return document.getElementById(id); }
@@ -3323,7 +3329,7 @@ function checkDemoReminders(){
   if(changed){ persistDemoReminders(rems); renderLembretes(); }
 }
 setInterval(checkDemoReminders, 20000);
-var lemJornada="07:20";
+var lemJornada="08:24"; /* fixa desde 16/12/2026 — sem perguntar */
 function lemSimTimes(){
   var eIn=$("lem-sim-in"), aIn=$("lem-sim-alm");
   var e=(eIn && isTimeStr(eIn.value)) ? toMin(eIn.value) : null;
@@ -4984,7 +4990,7 @@ function refreshMetaUI(){
   var inp=$("cfg-meta");
   if(inp && document.activeElement!==inp) inp.value=toTime(m);
   var atual=$("cfg-meta-atual");
-  if(atual) atual.textContent="Sua meta atual: "+fmtMin(m)+" de horas extras por dia na jornada 07h20 (limite de 01h59). Na jornada 08h24, o máximo é 01h20 de extra por dia.";
+  if(atual) atual.textContent="Sua meta atual: "+fmtMin(m)+" de horas extras por dia na jornada 07h20 (dias antes de 16/12/2026; limite de 01h59). Desde 16/12/2026 a jornada é 08h24 fixa, com no máximo 01h20 de extra por dia.";
   var adm=$("adm-meta-val"); if(adm) adm.textContent=fmtMin(m);
   var bl=$("btn-lem-alertas"); if(bl){ var limBl=extraLimites(typeof lemJornada!=="undefined" ? lemJornada : "07:20"); bl.textContent="Agendar alertas "+fmtMin(limBl.teto?60:90)+" · "+fmtMin(limBl.meta)+" · "+fmtMin(limBl.limite); }
 }
@@ -5025,6 +5031,18 @@ function renderDashboard(){
 /* ---------- Registrar ---------- */
 function isSundayISO(iso){ if(!iso) return false; var p=iso.split("-"); return new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10)).getDay()===0; }
 function currentLabels(){ return isSundayISO($("reg-date").value)?POINT_LABELS_4:POINT_LABELS_6; }
+/* Dia a partir de 16/12/2026: jornada 08h24 fixa — esconde a escolha
+   07h20/08h24 e força 08h24. Dia anterior: a escolha volta a aparecer. */
+function syncJornadaUI(){
+  var iso=($("reg-date") && $("reg-date").value) || todayISO();
+  var fixa=jornadaFixaDesde(iso);
+  if(fixa) state.jornada="08:24";
+  var chooser=$("jornada-chooser"), fixaEl=$("jornada-fixa");
+  if(chooser) chooser.classList.toggle("hidden", fixa);
+  if(fixaEl) fixaEl.classList.toggle("hidden", !fixa);
+  document.querySelectorAll("#seg-jornada button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-j")===state.jornada); });
+  return fixa;
+}
 function buildTimes(){
   var labels=currentLabels(), box=$("times-box");
   var old=Array.prototype.map.call(box.querySelectorAll("input"),function(i){return i.value;});
@@ -5067,6 +5085,7 @@ function renderRegCafeAlert(pts){
   }
 }
 function liveCalc(){
+  syncJornadaUI();
   syncTimeStates();
   var jh=$("jornada-hint"); if(jh) jh.textContent=jornadaHintTexto(state.jornada);
   var pts=getPoints();
@@ -5146,7 +5165,7 @@ async function saveRecord(){
       });
       msg($("save-msg"),"Preencha todos os horários do dia — os que faltam estão marcados em vermelho.","err"); return;
     }
-    payload={cracha:state.user.cracha,data:date,tipo:"trabalho",jornada:state.jornada,pontos:pts};
+    payload={cracha:state.user.cracha,data:date,tipo:"trabalho",jornada:(jornadaFixaDesde(date)?"08:24":state.jornada),pontos:pts};
   } else {
     var d2=$("outro-date").value;
     if(!d2){ msg($("save-msg"),"Escolha o dia.","err"); return; }
@@ -5258,6 +5277,7 @@ function renderAlmoco(){
 }
 var SIM_IDS=["sim-in","sim-coffee-out","sim-coffee-in","sim-lunch-out","sim-lunch-in","sim-out"];
 function renderSim(){
+  state.calcJornada="08:24"; /* fixa desde 16/12/2026 — a calculadora não pergunta */
   syncTimeStates();
   var cjh=$("calc-jornada-hint"); if(cjh) cjh.textContent=jornadaHintTexto(state.calcJornada);
   var facesBox=$("sim-faces"), resBox=$("sim-result"); if(!facesBox||!resBox) return;
@@ -6224,7 +6244,6 @@ document.addEventListener("DOMContentLoaded", async function(){
   /* Demonstração: lembretes e notificações */
   ["lem-in-time","lem-cafe-time","lem-sim-in","lem-sim-alm"].forEach(function(id){ var elL=$(id); if(elL) wireTimeMask(elL); });
   ["lem-sim-in","lem-sim-alm"].forEach(function(id){ var elP=$(id); if(elP) elP.addEventListener("input", renderLemSimPreview); });
-  segWire("seg-lem-jornada","data-j",function(v){ lemJornada=v; renderLemSimPreview(); });
   var bLemIn=$("btn-lem-in");
   if(bLemIn) bLemIn.addEventListener("click", function(){
     var v=$("lem-in-time").value;
@@ -6337,7 +6356,6 @@ document.addEventListener("DOMContentLoaded", async function(){
   document.addEventListener("visibilitychange",function(){ if(!document.hidden){ checkAlarmTick(); checkDemoReminders(); if(navigator.onLine) flushQueue(); } });
   segWire("seg-tipo","data-t",function(v){ state.tipo=v; $("form-trabalho").classList.toggle("hidden",v!=="trabalho"); $("form-outro").classList.toggle("hidden",v==="trabalho"); syncAnexoBlock(); });
   segWire("seg-jornada","data-j",function(v){ state.jornada=v; liveCalc(); });
-  segWire("seg-calc-jornada","data-j",function(v){ state.calcJornada=v; renderSim(); });
   $("reg-date").addEventListener("change", buildTimes);
   $("btn-save").addEventListener("click", saveRecord);
   wireAcc("acc-cafe"); wireAcc("acc-jornada"); wireAcc("acc-almoco");
